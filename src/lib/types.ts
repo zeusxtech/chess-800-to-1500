@@ -295,6 +295,25 @@ export interface RapidCheckIn {
   note?: string;
 }
 
+export interface DailyActivity {
+  tacticsIds: string[];
+  blunderIds: string[];
+  openingLineIds: string[];
+  endgameIds: string[];
+  coachGamesFinished: number;
+  gamesAnalyzed: number;
+  readSections: string[];
+}
+
+export interface LastPositions {
+  tacticByFilter: Record<string, string>;
+  blunderByFilter: Record<string, string>;
+  wpPuzzleId?: string;
+  endgameId?: string;
+  openingId?: string;
+  openingLineId?: string;
+}
+
 export interface UserProgress {
   version: number;
   currentDay: number;
@@ -302,6 +321,8 @@ export interface UserProgress {
   lastActiveDate: string | null;
   xp: number;
   completedTasks: Record<string, boolean>; // `${day}:${taskId}`
+  dailyLog: Record<string, DailyActivity>; // `${day}` -> auto-tracked activity
+  lastPositions: LastPositions;
   solvedPuzzles: Record<string, { attempts: number; solved: boolean; lastAt: number }>;
   openingMastery: Record<string, { reps: number; cleanStreak: number; mastered: boolean; lastAt: number }>; // lineId
   endgameMastery: Record<string, { won: boolean; attempts: number; bestMoves: number }>;

@@ -6,6 +6,7 @@ import {
   resetProgress,
   saveProgress,
 } from './lib/storage';
+import { CURRICULUM } from './data/curriculum';
 import { setAudioConfig } from './lib/audio';
 import BottomNav from './components/BottomNav';
 import Toast from './components/Toast';
@@ -591,10 +592,6 @@ export default function App() {
     };
   }, []);
 
-  const onUpdateProgress = useCallback((updater: (prev: UserProgress) => UserProgress) => {
-    setProgress((prev) => updater(prev));
-  }, []);
-
   const onToast = useCallback((message: string, tone: ToastTone = 'info') => {
     const id = Date.now() + Math.random();
     setToast({ message, tone, id });
@@ -603,8 +600,40 @@ export default function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToast((curr) => (curr && curr.id === id ? null : curr));
-    }, 2800);
+    }, 3200);
   }, []);
+
+  const onUpdateProgress = useCallback(
+    (updater: (prev: UserProgress) => UserProgress) => {
+      setProgress((prev) => {
+        const next = updater(prev);
+        if (next === prev) return prev;
+        // Detect any auto-completed tasks on the current day and celebrate!
+        if (activeTab !== 'today') {
+          const dayData = CURRICULUM.find((d) => d.day === next.currentDay);
+          if (dayData) {
+            const newlyDone = dayData.tasks.filter(
+              (t) =>
+                next.completedTasks[`${next.currentDay}:${t.id}`] &&
+                !prev.completedTasks[`${next.currentDay}:${t.id}`]
+            );
+            if (newlyDone.length > 0) {
+              window.setTimeout(() => {
+                onToast(
+                  newlyDone.length === 1
+                    ? `Day ${next.currentDay} Task Done: ${newlyDone[0].label}`
+                    : `${newlyDone.length} Day ${next.currentDay} tasks auto-completed!`,
+                  'success'
+                );
+              }, 80);
+            }
+          }
+        }
+        return next;
+      });
+    },
+    [activeTab, onToast]
+  );
 
   const onNavigate = useCallback((tab: AppTab, sub?: string, id?: string) => {
     setActiveTab(tab);

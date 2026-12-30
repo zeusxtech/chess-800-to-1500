@@ -26,6 +26,7 @@ import { BHARAT_REPORT } from '../data/bharatReport';
 import {
   exportProgressJson,
   importProgressJson,
+  recordReadSection,
   resetProgress,
   updateSettings,
 } from '../lib/storage';
@@ -119,6 +120,16 @@ export default function BookView({
       }
     }
   }, [intent]);
+
+  useEffect(() => {
+    if (sub === 'reader' || sub === 'resources' || sub === 'cheatsheet' || sub === 'pdf') {
+      const t = window.setTimeout(() => {
+        onUpdateProgress((prev) => recordReadSection(prev, sub, prev.currentDay));
+      }, 1500);
+      return () => window.clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sub]);
 
   const activeDay = useMemo(
     () => CURRICULUM.find((d) => d.day === readerDay) || CURRICULUM[0],

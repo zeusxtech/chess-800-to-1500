@@ -25,6 +25,7 @@ import {
   addRapidCheckIn,
   getDueReviews,
   getStreakAdjusted,
+  getTaskProgress,
   recordTaskToggle,
 } from '../lib/storage';
 import { fetchChessComStats } from '../lib/chesscom';
@@ -621,7 +622,10 @@ export default function TodayHub({
         <div className="sv-col" style={{ gap: 7 }}>
           {(dayData?.tasks || []).map((task) => {
             const done = Boolean(progress.completedTasks[`${dayNum}:${task.id}`]);
+            const tp = getTaskProgress(progress, dayNum, task);
             const meta = BLOCK_META[task.blockType] || BLOCK_META.tactics;
+            const pct = tp.target > 0 ? Math.round((tp.current / tp.target) * 100) : 0;
+            const showBar = tp.target > 1 || tp.current > 0;
             return (
               <div
                 key={task.id}
@@ -665,8 +669,17 @@ export default function TodayHub({
                     <span className="sv-dim sv-mono" style={{ fontSize: 11 }}>
                       {task.minutes}m
                     </span>
-                    <span className="sv-dim sv-mono" style={{ fontSize: 10 }}>
-                      +{Math.max(15, Math.round(task.minutes * 0.8))} XP
+                    <span
+                      className="sv-mono"
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        color: done || tp.autoDone ? '#67c491' : tp.current > 0 ? '#f0bf5d' : 'var(--text-3)',
+                      }}
+                    >
+                      {done && tp.current < tp.target
+                        ? 'Done ✓'
+                        : `${tp.current}/${tp.target} ${tp.unitLabel}`}
                     </span>
                   </div>
                   <div
@@ -680,6 +693,20 @@ export default function TodayHub({
                   >
                     {task.label}
                   </div>
+                  {showBar && !done && (
+                    <div
+                      className="sv-progress-track"
+                      style={{ height: 4, marginTop: 6, background: 'rgba(255,244,224,0.08)' }}
+                    >
+                      <div
+                        className="sv-progress-fill"
+                        style={{
+                          width: `${Math.max(4, pct)}%`,
+                          background: tp.autoDone ? '#4ea676' : '#d99b38',
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -687,13 +714,30 @@ export default function TodayHub({
                   style={{ flexShrink: 0, padding: '0 10px' }}
                   onClick={() => onNavigate(task.route.tab, task.route.sub, task.route.id)}
                 >
-                  Start
+                  {done ? 'Review' : tp.current > 0 ? 'Resume' : 'Start'}
                   <ArrowRight size={13} />
                 </button>
               </div>
             );
           })}
         </div>
+
+        {taskStats.totalCount > 0 && taskStats.doneCount === taskStats.totalCount && dayNum < 30 && (
+          <button
+            type="button"
+            className="sv-btn sv-btn-emerald"
+            style={{ width: '100%', marginTop: 4 }}
+            onClick={() => {
+              setDay(dayNum + 1);
+              playSuccessSound();
+              onToast(`Starting Day ${dayNum + 1}!`, 'success');
+            }}
+          >
+            <Trophy size={16} />
+            Day {dayNum} Complete — Start Day {dayNum + 1}
+            <ArrowRight size={15} />
+          </button>
+        )}
       </section>
 
       {/* Compact 10+0 Clock Rules Card */}

@@ -1,6 +1,10 @@
+import { CURRICULUM } from '../data/curriculum';
 import { isDue, updateSm2Item } from './sm2';
 import type {
   AnalyzedGame,
+  DailyActivity,
+  DailyTask,
+  LastPositions,
   Puzzle,
   ReviewItem,
   UserProgress,
@@ -8,7 +12,33 @@ import type {
 } from './types';
 
 export const STORAGE_KEY = 'chess_1500_sprint_progress_v1';
-const CURRENT_VERSION = 1;
+const CURRENT_VERSION = 2;
+
+export function emptyDailyActivity(): DailyActivity {
+  return {
+    tacticsIds: [],
+    blunderIds: [],
+    openingLineIds: [],
+    endgameIds: [],
+    coachGamesFinished: 0,
+    gamesAnalyzed: 0,
+    readSections: [],
+  };
+}
+
+export function getDailyActivity(p: UserProgress, day: number = p.currentDay): DailyActivity {
+  const raw = p.dailyLog?.[String(day)];
+  if (!raw) return emptyDailyActivity();
+  return {
+    tacticsIds: Array.isArray(raw.tacticsIds) ? raw.tacticsIds : [],
+    blunderIds: Array.isArray(raw.blunderIds) ? raw.blunderIds : [],
+    openingLineIds: Array.isArray(raw.openingLineIds) ? raw.openingLineIds : [],
+    endgameIds: Array.isArray(raw.endgameIds) ? raw.endgameIds : [],
+    coachGamesFinished: typeof raw.coachGamesFinished === 'number' ? raw.coachGamesFinished : 0,
+    gamesAnalyzed: typeof raw.gamesAnalyzed === 'number' ? raw.gamesAnalyzed : 0,
+    readSections: Array.isArray(raw.readSections) ? raw.readSections : [],
+  };
+}
 
 export function todayStr(date: Date = new Date()): string {
   const y = date.getFullYear();
@@ -34,6 +64,11 @@ export function createDefaultProgress(): UserProgress {
     lastActiveDate: null,
     xp: 0,
     completedTasks: {},
+    dailyLog: {},
+    lastPositions: {
+      tacticByFilter: {},
+      blunderByFilter: {},
+    },
     solvedPuzzles: {},
     openingMastery: {},
     endgameMastery: {},
@@ -74,6 +109,37 @@ function hydrateProgress(raw: unknown): UserProgress {
   const base = createDefaultProgress();
   if (!raw || typeof raw !== 'object') return base;
   const obj = raw as Partial<UserProgress>;
+  const rawDaily = obj.dailyLog && typeof obj.dailyLog === 'object' ? obj.dailyLog : {};
+  const dailyLog: Record<string, DailyActivity> = {};
+  for (const [k, v] of Object.entries(rawDaily)) {
+    if (v && typeof v === 'object') {
+      const d = v as Partial<DailyActivity>;
+      dailyLog[k] = {
+        tacticsIds: Array.isArray(d.tacticsIds) ? d.tacticsIds : [],
+        blunderIds: Array.isArray(d.blunderIds) ? d.blunderIds : [],
+        openingLineIds: Array.isArray(d.openingLineIds) ? d.openingLineIds : [],
+        endgameIds: Array.isArray(d.endgameIds) ? d.endgameIds : [],
+        coachGamesFinished: typeof d.coachGamesFinished === 'number' ? d.coachGamesFinished : 0,
+        gamesAnalyzed: typeof d.gamesAnalyzed === 'number' ? d.gamesAnalyzed : 0,
+        readSections: Array.isArray(d.readSections) ? d.readSections : [],
+      };
+    }
+  }
+  const rawPos = obj.lastPositions && typeof obj.lastPositions === 'object' ? obj.lastPositions : ({} as Partial<LastPositions>);
+  const lastPositions: LastPositions = {
+    tacticByFilter:
+      rawPos.tacticByFilter && typeof rawPos.tacticByFilter === 'object'
+        ? { ...rawPos.tacticByFilter }
+        : {},
+    blunderByFilter:
+      rawPos.blunderByFilter && typeof rawPos.blunderByFilter === 'object'
+        ? { ...rawPos.blunderByFilter }
+        : {},
+    wpPuzzleId: typeof rawPos.wpPuzzleId === 'string' ? rawPos.wpPuzzleId : undefined,
+    endgameId: typeof rawPos.endgameId === 'string' ? rawPos.endgameId : undefined,
+    openingId: typeof rawPos.openingId === 'string' ? rawPos.openingId : undefined,
+    openingLineId: typeof rawPos.openingLineId === 'string' ? rawPos.openingLineId : undefined,
+  };
   return {
     ...base,
     ...obj,
@@ -87,6 +153,8 @@ function hydrateProgress(raw: unknown): UserProgress {
     xp: typeof obj.xp === 'number' && obj.xp >= 0 ? obj.xp : 0,
     completedTasks:
       obj.completedTasks && typeof obj.completedTasks === 'object' ? { ...obj.completedTasks } : {},
+    dailyLog,
+    lastPositions,
     solvedPuzzles:
       obj.solvedPuzzles && typeof obj.solvedPuzzles === 'object' ? { ...obj.solvedPuzzles } : {},
     openingMastery:
@@ -221,6 +289,223 @@ export function recordTaskToggle(p: UserProgress, day: number, taskId: string): 
   return next;
 }
 
+export function getTaskProgress(
+  p: UserProgress,
+  day: number,
+  task: DailyTask
+): { current: number; target: number; autoDone: boolean; unitLabel: string } {
+  const act = getDailyActivity(p, day);
+  const manualDone = Boolean(p.completedTasks[`${day}:${task.id}`]);
+  const target =
+    typeof task.targetCount === 'number' && task.targetCount > 0
+      ? task.targetCount
+      : task.blockType === 'opening'
+        ? 3
+        : task.blockType === 'endgame'
+          ? 2
+          : task.blockType === 'games'
+            ? 2
+            : task.blockType === 'blunder'
+              ? 5
+              : task.blockType === 'warmup'
+                ? 8
+                : task.blockType === 'tactics'
+                  ? 10
+                  : 1;
+
+  let current = 0;
+  let unitLabel = 'done';
+
+  switch (task.blockType) {
+    case 'warmup':
+      current = act.tacticsIds.length + act.blunderIds.length;
+      unitLabel = 'solved';
+      break;
+    case 'tactics':
+      current = act.tacticsIds.length;
+      unitLabel = 'solved';
+      break;
+    case 'blunder':
+      current = act.blunderIds.length;
+      unitLabel = 'blunders';
+      break;
+    case 'opening':
+      current = act.openingLineIds.length;
+      unitLabel = 'lines';
+      break;
+    case 'endgame':
+      current = act.endgameIds.length;
+      unitLabel = 'won';
+      break;
+    case 'games':
+      current = act.coachGamesFinished;
+      unitLabel = 'games';
+      break;
+    case 'review':
+      current = act.gamesAnalyzed;
+      unitLabel = 'analyzed';
+      break;
+    case 'read': {
+      const wantSub = task.route?.sub;
+      if (wantSub) {
+        current = act.readSections.includes(wantSub) ? 1 : 0;
+      } else {
+        current = act.readSections.length > 0 ? 1 : 0;
+      }
+      unitLabel = 'read';
+      break;
+    }
+    default:
+      current = manualDone ? target : 0;
+  }
+
+  return {
+    current: Math.min(current, target),
+    target,
+    autoDone: current >= target,
+    unitLabel,
+  };
+}
+
+function applyAutoCompletions(p: UserProgress, day: number): UserProgress {
+  const dayData = CURRICULUM.find((d) => d.day === day);
+  if (!dayData) return p;
+
+  const completedTasks = { ...p.completedTasks };
+  let xpBonus = 0;
+  let changed = false;
+
+  for (const task of dayData.tasks) {
+    const key = `${day}:${task.id}`;
+    if (completedTasks[key]) continue;
+    const prog = getTaskProgress(p, day, task);
+    if (prog.autoDone) {
+      completedTasks[key] = true;
+      xpBonus += Math.max(15, Math.round(task.minutes * 0.8));
+      changed = true;
+    }
+  }
+
+  if (!changed) return p;
+  return {
+    ...p,
+    ...touchActivity(p),
+    xp: p.xp + xpBonus,
+    completedTasks,
+  };
+}
+
+function updateDailyLog(
+  p: UserProgress,
+  day: number,
+  mutator: (act: DailyActivity) => DailyActivity
+): UserProgress {
+  const key = String(day);
+  const current = getDailyActivity(p, day);
+  const nextAct = mutator(current);
+  const withLog: UserProgress = {
+    ...p,
+    dailyLog: {
+      ...p.dailyLog,
+      [key]: nextAct,
+    },
+  };
+  return applyAutoCompletions(withLog, day);
+}
+
+export function setLastPosition(
+  p: UserProgress,
+  patch: Partial<LastPositions> & {
+    tacticFilter?: string;
+    tacticPuzzleId?: string;
+    blunderFilter?: string;
+    blunderPuzzleId?: string;
+  }
+): UserProgress {
+  const tacticByFilter = { ...p.lastPositions.tacticByFilter };
+  const blunderByFilter = { ...p.lastPositions.blunderByFilter };
+  let changed = false;
+
+  if (patch.tacticFilter && patch.tacticPuzzleId) {
+    if (tacticByFilter[patch.tacticFilter] !== patch.tacticPuzzleId) {
+      tacticByFilter[patch.tacticFilter] = patch.tacticPuzzleId;
+      changed = true;
+    }
+  }
+  if (patch.blunderFilter && patch.blunderPuzzleId) {
+    if (blunderByFilter[patch.blunderFilter] !== patch.blunderPuzzleId) {
+      blunderByFilter[patch.blunderFilter] = patch.blunderPuzzleId;
+      changed = true;
+    }
+  }
+  if (patch.wpPuzzleId !== undefined && p.lastPositions.wpPuzzleId !== patch.wpPuzzleId) {
+    changed = true;
+  }
+  if (patch.endgameId !== undefined && p.lastPositions.endgameId !== patch.endgameId) {
+    changed = true;
+  }
+  if (patch.openingId !== undefined && p.lastPositions.openingId !== patch.openingId) {
+    changed = true;
+  }
+  if (patch.openingLineId !== undefined && p.lastPositions.openingLineId !== patch.openingLineId) {
+    changed = true;
+  }
+  if (!changed) return p;
+
+  const next: UserProgress = {
+    ...p,
+    lastPositions: {
+      ...p.lastPositions,
+      ...(patch.wpPuzzleId !== undefined ? { wpPuzzleId: patch.wpPuzzleId } : {}),
+      ...(patch.endgameId !== undefined ? { endgameId: patch.endgameId } : {}),
+      ...(patch.openingId !== undefined ? { openingId: patch.openingId } : {}),
+      ...(patch.openingLineId !== undefined ? { openingLineId: patch.openingLineId } : {}),
+      tacticByFilter,
+      blunderByFilter,
+    },
+  };
+  saveProgress(next);
+  return next;
+}
+
+export function recordCoachGameFinished(p: UserProgress): UserProgress {
+  const nextBase: UserProgress = {
+    ...p,
+    ...touchActivity(p),
+    xp: p.xp + 35,
+  };
+  const next = updateDailyLog(nextBase, p.currentDay, (act) => ({
+    ...act,
+    coachGamesFinished: act.coachGamesFinished + 1,
+  }));
+  saveProgress(next);
+  return next;
+}
+
+export function recordReadSection(
+  p: UserProgress,
+  section: 'pdf' | 'reader' | 'resources' | 'cheatsheet',
+  day: number = p.currentDay
+): UserProgress {
+  const cur = getDailyActivity(p, day);
+  if (cur.readSections.includes(section)) {
+    const synced = applyAutoCompletions(p, day);
+    if (synced !== p) saveProgress(synced);
+    return synced;
+  }
+  const nextBase: UserProgress = {
+    ...p,
+    ...touchActivity(p),
+    xp: p.xp + 10,
+  };
+  const next = updateDailyLog(nextBase, day, (act) => ({
+    ...act,
+    readSections: Array.from(new Set([...act.readSections, section])),
+  }));
+  saveProgress(next);
+  return next;
+}
+
 export function recordPuzzleResult(
   p: UserProgress,
   puzzle: Puzzle,
@@ -249,13 +534,22 @@ export function recordPuzzleResult(
   const xpGain = solved ? (prev?.solved ? 5 : isBlunderDeck ? 20 : 15) : 0;
   const activity = solved ? touchActivity(p) : { streak: p.streak, lastActiveDate: p.lastActiveDate };
 
-  const next: UserProgress = {
+  const baseNext: UserProgress = {
     ...p,
     ...activity,
     xp: p.xp + xpGain,
     solvedPuzzles,
     sm2Queue,
   };
+
+  const next = solved
+    ? updateDailyLog(baseNext, p.currentDay, (act) =>
+        isBlunderDeck
+          ? { ...act, blunderIds: Array.from(new Set([...act.blunderIds, puzzle.id])) }
+          : { ...act, tacticsIds: Array.from(new Set([...act.tacticsIds, puzzle.id])) }
+      )
+    : baseNext;
+
   saveProgress(next);
   return next;
 }
@@ -284,13 +578,17 @@ export function recordOpeningResult(p: UserProgress, lineId: string, clean: bool
   const xpGain = clean ? (mastered && !prev.mastered ? 40 : 20) : 5;
   const activity = touchActivity(p);
 
-  const next: UserProgress = {
+  const baseNext: UserProgress = {
     ...p,
     ...activity,
     xp: p.xp + xpGain,
     openingMastery,
     sm2Queue,
   };
+  const next = updateDailyLog(baseNext, p.currentDay, (act) => ({
+    ...act,
+    openingLineIds: Array.from(new Set([...act.openingLineIds, lineId])),
+  }));
   saveProgress(next);
   return next;
 }
@@ -327,13 +625,19 @@ export function recordEndgameResult(
   const xpGain = won ? (prev?.won ? 10 : 35) : 5;
   const activity = touchActivity(p);
 
-  const next: UserProgress = {
+  const baseNext: UserProgress = {
     ...p,
     ...activity,
     xp: p.xp + xpGain,
     endgameMastery,
     sm2Queue,
   };
+  const next = won
+    ? updateDailyLog(baseNext, p.currentDay, (act) => ({
+        ...act,
+        endgameIds: Array.from(new Set([...act.endgameIds, endgameId])),
+      }))
+    : baseNext;
   saveProgress(next);
   return next;
 }
@@ -387,12 +691,16 @@ export function removePersonalBlunder(p: UserProgress, id: string): UserProgress
 
 export function saveGameAnalysis(p: UserProgress, game: AnalyzedGame): UserProgress {
   const filtered = p.savedAnalyses.filter((g) => g.id !== game.id);
-  const next: UserProgress = {
+  const baseNext: UserProgress = {
     ...p,
     ...touchActivity(p),
     xp: p.xp + 20,
     savedAnalyses: [game, ...filtered].slice(0, 20),
   };
+  const next = updateDailyLog(baseNext, p.currentDay, (act) => ({
+    ...act,
+    gamesAnalyzed: act.gamesAnalyzed + 1,
+  }));
   saveProgress(next);
   return next;
 }

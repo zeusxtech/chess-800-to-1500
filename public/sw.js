@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chess-1500-sprint-v1';
+const CACHE_NAME = 'chess-1500-sprint-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

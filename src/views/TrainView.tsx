@@ -39,9 +39,11 @@ import { PUZZLES } from '../data/puzzles';
 import { BHARAT_BLUNDERS } from '../data/bharatBlunders';
 import { ENDGAMES } from '../data/endgames';
 import {
+  recordCoachGameFinished,
   recordEndgameResult,
   recordPuzzleResult,
   removePersonalBlunder,
+  setLastPosition,
   updateSettings,
 } from '../lib/storage';
 import { getNextReviewLabel, isDue } from '../lib/sm2';
@@ -142,6 +144,25 @@ function getTurnFromFen(fen: string): PieceColor {
   return fen.split(' ')[1] === 'b' ? 'b' : 'w';
 }
 
+function pickResumeIndex(
+  pool: Puzzle[],
+  savedId: string | undefined,
+  isDone: (id: string) => boolean
+): number {
+  if (pool.length === 0) return 0;
+  if (savedId) {
+    const savedIdx = pool.findIndex((p) => p.id === savedId);
+    if (savedIdx >= 0 && !isDone(pool[savedIdx].id)) return savedIdx;
+  }
+  const firstUnsolved = pool.findIndex((p) => !isDone(p.id));
+  if (firstUnsolved >= 0) return firstUnsolved;
+  if (savedId) {
+    const savedIdx = pool.findIndex((p) => p.id === savedId);
+    if (savedIdx >= 0) return savedIdx;
+  }
+  return 0;
+}
+
 export default function TrainView({
   progress,
   onUpdateProgress,
@@ -152,17 +173,43 @@ export default function TrainView({
   const [sub, setSub] = useState<TrainSub>('tactics');
   const lastIntentNonce = useRef<number | null>(null);
 
-  // Tactics state
+  const initialMergedBlunders = useMemo(() => {
+    const map = new Map<string, Puzzle>();
+    for (const b of progress.personalBlunders) map.set(b.id, b);
+    for (const b of BHARAT_BLUNDERS) if (!map.has(b.id)) map.set(b.id, b);
+    return Array.from(map.values());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Tactics state — always resume at saved/next unsolved puzzle!
   const [themeFilter, setThemeFilter] = useState<'all' | 'due' | PuzzleTheme>('all');
-  const [tacticIndex, setTacticIndex] = useState(0);
+  const [tacticIndex, setTacticIndex] = useState(() =>
+    pickResumeIndex(
+      PUZZLES,
+      progress.lastPositions?.tacticByFilter?.all,
+      (id) => Boolean(progress.solvedPuzzles[id]?.solved)
+    )
+  );
   const [dayPuzzleStreakIds, setDayPuzzleStreakIds] = useState<string[]>([]);
 
-  // Blunders state
+  // Blunders state — always resume at saved/next unsolved blunder!
   const [blunderFilter, setBlunderFilter] = useState<'all' | 'due' | 'bharat' | 'user'>('all');
-  const [blunderIndex, setBlunderIndex] = useState(0);
+  const [blunderIndex, setBlunderIndex] = useState(() =>
+    pickResumeIndex(
+      initialMergedBlunders,
+      progress.lastPositions?.blunderByFilter?.all,
+      (id) => Boolean(progress.solvedPuzzles[id]?.solved)
+    )
+  );
 
-  // Woodpecker state
-  const [wpIndex, setWpIndex] = useState(0);
+  // Woodpecker state — resume at first incomplete puzzle in current cycle!
+  const [wpIndex, setWpIndex] = useState(() =>
+    pickResumeIndex(
+      PUZZLES.slice(0, 60),
+      progress.lastPositions?.wpPuzzleId,
+      (id) => progress.woodpecker.completedIds.includes(id)
+    )
+  );
   const [wpRunning, setWpRunning] = useState(false);
   const [wpElapsedMs, setWpElapsedMs] = useState(progress.woodpecker.elapsedMs || 0);
   const wpLastTickRef = useRef<number | null>(null);
@@ -180,9 +227,16 @@ export default function TrainView({
   const [sessionStats, setSessionStats] = useState({ solved: 0, attempts: 0, streak: 0 });
   const pzTimerRef = useRef<number | null>(null);
 
-  // Endgame state
+  // Endgame state — resume at saved or first un-won endgame!
   const [egCat, setEgCat] = useState<'all' | EndgameDrill['category']>('all');
-  const [egId, setEgId] = useState<string>(ENDGAMES[0]?.id || '');
+  const [egId, setEgId] = useState<string>(() => {
+    const saved = progress.lastPositions?.endgameId;
+    if (saved && ENDGAMES.some((e) => e.id === saved) && !progress.endgameMastery[saved]?.won) {
+      return saved;
+    }
+    const firstUnwon = ENDGAMES.find((e) => !progress.endgameMastery[e.id]?.won);
+    return firstUnwon?.id || saved || ENDGAMES[0]?.id || '';
+  });
   const [egFen, setEgFen] = useState('');
   const [egEval, setEgEval] = useState(0);
   const [egLastMove, setEgLastMove] = useState<{ from: string; to: string } | undefined>(undefined);
@@ -238,8 +292,24 @@ export default function TrainView({
     }
     if (intent.sub === 'tactics' && intent.id) {
       if (intent.id === 'due' || THEME_CHIPS.some((c) => c.id === intent.id)) {
-        setThemeFilter(intent.id as 'all' | 'due' | PuzzleTheme);
-        setTacticIndex(0);
+        const nextFilter = intent.id as 'all' | 'due' | PuzzleTheme;
+        setThemeFilter(nextFilter);
+        const pool =
+          nextFilter === 'all'
+            ? PUZZLES
+            : nextFilter === 'due'
+              ? PUZZLES.filter((p) => {
+                  const item = progress.sm2Queue[`puzzle:${p.id}`];
+                  return item && isDue(item);
+                })
+              : PUZZLES.filter((p) => p.themes.includes(nextFilter));
+        setTacticIndex(
+          pickResumeIndex(
+            pool,
+            progress.lastPositions?.tacticByFilter?.[nextFilter],
+            (id) => Boolean(progress.solvedPuzzles[id]?.solved)
+          )
+        );
       } else {
         const idx = PUZZLES.findIndex((p) => p.id === intent.id);
         if (idx >= 0) {
@@ -250,7 +320,17 @@ export default function TrainView({
     }
     if (intent.sub === 'blunders' && intent.id === 'due') {
       setBlunderFilter('due');
-      setBlunderIndex(0);
+      const dueList = initialMergedBlunders.filter((b) => {
+        const item = progress.sm2Queue[`blunder:${b.id}`];
+        return !item || isDue(item);
+      });
+      setBlunderIndex(
+        pickResumeIndex(
+          dueList,
+          progress.lastPositions?.blunderByFilter?.due,
+          (id) => Boolean(progress.solvedPuzzles[id]?.solved)
+        )
+      );
     }
     if (intent.sub === 'endgames' && intent.id) {
       if (ENDGAME_CATS.some((c) => c.id === intent.id)) {
@@ -320,6 +400,30 @@ export default function TrainView({
     setPzHintShown(false);
     setPzFlipped(getTurnFromFen(activePuzzle.fen) === 'b');
   }, [activePuzzle?.id, sub]);
+
+  // Remember exact active puzzle / blunder / woodpecker / endgame across reloads & tab switches
+  useEffect(() => {
+    if (!activePuzzle) return;
+    if (sub === 'tactics') {
+      onUpdateProgress((prev) =>
+        setLastPosition(prev, { tacticFilter: themeFilter, tacticPuzzleId: activePuzzle.id })
+      );
+    } else if (sub === 'blunders') {
+      onUpdateProgress((prev) =>
+        setLastPosition(prev, { blunderFilter, blunderPuzzleId: activePuzzle.id })
+      );
+    } else if (sub === 'woodpecker') {
+      onUpdateProgress((prev) => setLastPosition(prev, { wpPuzzleId: activePuzzle.id }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePuzzle?.id, sub, themeFilter, blunderFilter]);
+
+  useEffect(() => {
+    if (sub === 'endgames' && egId) {
+      onUpdateProgress((prev) => setLastPosition(prev, { endgameId: egId }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [egId, sub]);
 
   // Woodpecker live timer
   useEffect(() => {
@@ -960,8 +1064,24 @@ export default function TrainView({
                     type="button"
                     className={`sv-chip ${themeFilter === c.id ? 'active' : ''}`}
                     onClick={() => {
-                      setThemeFilter(c.id);
-                      setTacticIndex(0);
+                      const nextFilter = c.id;
+                      setThemeFilter(nextFilter);
+                      const nextPool =
+                        nextFilter === 'all'
+                          ? PUZZLES
+                          : nextFilter === 'due'
+                            ? PUZZLES.filter((p) => {
+                                const item = progress.sm2Queue[`puzzle:${p.id}`];
+                                return item && isDue(item);
+                              })
+                            : PUZZLES.filter((p) => p.themes.includes(nextFilter));
+                      setTacticIndex(
+                        pickResumeIndex(
+                          nextPool,
+                          progress.lastPositions?.tacticByFilter?.[nextFilter],
+                          (id) => Boolean(progress.solvedPuzzles[id]?.solved)
+                        )
+                      );
                     }}
                   >
                     {c.label}
@@ -971,7 +1091,7 @@ export default function TrainView({
               <div className="sv-row-between sv-card-subtle" style={{ padding: '7px 11px', fontSize: 12 }}>
                 <span className="sv-row" style={{ gap: 8 }}>
                   <span className="sv-mono" style={{ fontWeight: 700, color: '#67c491' }}>
-                    {sessionStats.solved} solved
+                    {tacticsPool.filter((p) => progress.solvedPuzzles[p.id]?.solved).length}/{tacticsPool.length} done
                   </span>
                   <span className="sv-dim">·</span>
                   <span className="sv-mono" style={{ color: '#f0bf5d' }}>
@@ -979,7 +1099,7 @@ export default function TrainView({
                   </span>
                 </span>
                 <span className="sv-dim sv-mono">
-                  {tacticsPool.length > 0 ? `${(tacticIndex % tacticsPool.length) + 1}/${tacticsPool.length}` : '0'}
+                  #{tacticsPool.length > 0 ? (tacticIndex % tacticsPool.length) + 1 : 0}
                 </span>
               </div>
             </>
@@ -1728,7 +1848,14 @@ export default function TrainView({
                 <button
                   type="button"
                   className="sv-btn sv-btn-crimson sv-btn-sm"
-                  onClick={() => setCoachGameOver('Resigned — review your moves below!')}
+                  onClick={() => {
+                    if (coachHistory.length >= 6) {
+                      onUpdateProgress((prev) => recordCoachGameFinished(prev));
+                      setCoachGameOver('Resigned — counted toward today’s 10+0 goal (+35 XP).');
+                    } else {
+                      setCoachGameOver('Resigned — review your moves below!');
+                    }
+                  }}
                   disabled={Boolean(coachGameOver)}
                 >
                   Resign
