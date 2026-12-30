@@ -1,0 +1,880 @@
+[
+  {
+    "id": "bl01",
+    "title": "Caro-Kann Defense: Mate in 1 (White)",
+    "fen": "rr4k1/4bpp1/q3b2p/1ppnPN1P/pn1p4/3P2Q1/PPPB2PN/1K1R1B1R w - - 0 21",
+    "solution": [
+      "g3g7"
+    ],
+    "lastMove": {
+      "from": "b7",
+      "to": "b5"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Bxh6 missed a forced mate. Qxg7# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 9,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187054444912",
+    "moveNumber": 21,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Bxh6",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl02",
+    "title": "Modern Defense: Mate in 1 (Black)",
+    "fen": "r3k2r/ppp1ppbp/3p2p1/3P3n/2P2P2/2NQPPq1/PP6/R1B3RK b kq - 4 15",
+    "solution": [
+      "g3h3"
+    ],
+    "lastMove": {
+      "from": "f1",
+      "to": "g1"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Qxf3+ missed a forced mate. Qh3# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 2,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187036986960",
+    "moveNumber": 15,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qxf3+",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl03",
+    "title": "Queen's Pawn Opening: Mate in 1 (White)",
+    "fen": "4kr2/1b6/p2Q3p/Bp1pP1p1/8/1NP1P3/P4PPP/R4RK1 w - - 1 26",
+    "solution": [
+      "d6e6"
+    ],
+    "lastMove": {
+      "from": "d7",
+      "to": "e8"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Nc5 missed a forced mate. Qe6# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 11,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/190006874994",
+    "moveNumber": 26,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Nc5",
+    "playedOn": "2026-12-18"
+  },
+  {
+    "id": "bl04",
+    "title": "Queen's Pawn Opening: Mate in 1 (Black)",
+    "fen": "r6r/pQBk2p1/1b2p3/6pP/3n4/2q5/P1B2P2/2KR4 b - - 5 27",
+    "solution": [
+      "c3c2"
+    ],
+    "lastMove": {
+      "from": "g6",
+      "to": "c2"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Qxc7 missed a forced mate. Qxc2# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 12,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185816411136",
+    "moveNumber": 27,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qxc7",
+    "playedOn": "2026-10-23"
+  },
+  {
+    "id": "bl05",
+    "title": "Queen's Pawn Opening: Mate in 2 (White)",
+    "fen": "2Q5/p5q1/3k1n2/2p5/3b4/3B4/Pr3PPP/4RK2 w - - 0 32",
+    "solution": [
+      "e1e6",
+      "d6d5",
+      "c8c6"
+    ],
+    "lastMove": {
+      "from": "e7",
+      "to": "d6"
+    },
+    "rating": 1080,
+    "themes": [
+      "personal",
+      "mate2"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Qe6+ missed a forced mate. Re6+ Kd5 Qc6# forces checkmate in two moves.",
+    "hint": "Start with a forcing check using your rook to box in the enemy king.",
+    "dayRef": 13,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185697717614",
+    "moveNumber": 32,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qe6+",
+    "playedOn": "2026-10-21"
+  },
+  {
+    "id": "bl06",
+    "title": "English Opening: Mate in 2 (Black)",
+    "fen": "6k1/P4p2/7p/3p2p1/3Bp3/4P1PP/r3qP2/R5K1 b - - 1 39",
+    "solution": [
+      "e2f2",
+      "g1h1",
+      "f2g2"
+    ],
+    "lastMove": {
+      "from": "f1",
+      "to": "a1"
+    },
+    "rating": 1080,
+    "themes": [
+      "personal",
+      "mate2"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Rxa1+ missed a forced mate. Qxf2+ Kh1 Qg2# forces checkmate in two moves.",
+    "hint": "Start with a forcing check using your queen to box in the enemy king.",
+    "dayRef": 14,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186140223658",
+    "moveNumber": 39,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Rxa1+",
+    "playedOn": "2026-10-29"
+  },
+  {
+    "id": "bl07",
+    "title": "Queen's Gambit Declined: Stop the Blunder (White)",
+    "fen": "r2qkbnr/ppp1pppp/8/8/2pnP3/2N2Q2/PP3PPP/R1B1KB1R w KQkq - 0 7",
+    "solution": [
+      "f3d1"
+    ],
+    "lastMove": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, Qf4 walked into forced mate. Qd1 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 7,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185711302350",
+    "moveNumber": 7,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qf4",
+    "playedOn": "2026-10-21"
+  },
+  {
+    "id": "bl08",
+    "title": "Pirc Defense: Stop the Blunder (Black)",
+    "fen": "rnbq1r2/2p4k/p2p1P2/1p1N2pP/4Q3/4B3/P1P2PP1/b3K2R b K - 1 19",
+    "solution": [
+      "h7h8"
+    ],
+    "lastMove": {
+      "from": "f3",
+      "to": "e4"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, Kg8 walked into forced mate. Kh8 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 1,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185707978024",
+    "moveNumber": 19,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Kg8",
+    "playedOn": "2026-10-21"
+  },
+  {
+    "id": "bl09",
+    "title": "Giuoco Piano: Stop the Blunder (Black)",
+    "fen": "r1bqnr2/pp2Bk1B/1b4p1/3pP3/1P6/8/P1QN1PPP/R4RK1 b - - 0 17",
+    "solution": [
+      "f7e7"
+    ],
+    "lastMove": {
+      "from": "g5",
+      "to": "e7"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Qxe7 walked into forced mate. Kxe7 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 2,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185627931028",
+    "moveNumber": 17,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qxe7",
+    "playedOn": "2026-10-20"
+  },
+  {
+    "id": "bl10",
+    "title": "Modern Defense: Stop the Blunder (Black)",
+    "fen": "rnbq1rk1/ppp2pbp/3pp3/6NQ/2BPP3/8/PPP2PP1/RNB1K3 b Q - 0 9",
+    "solution": [
+      "h7h6"
+    ],
+    "lastMove": {
+      "from": "d1",
+      "to": "h5"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, c6 walked into forced mate. h6 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 3,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187172557772",
+    "moveNumber": 9,
+    "evalSwing": 1500,
+    "blunderMoveSan": "c6",
+    "playedOn": "2026-11-14"
+  },
+  {
+    "id": "bl11",
+    "title": "King's Indian Defense: Stop the Blunder (Black)",
+    "fen": "r2qr3/2p2pkp/1p1p4/p2Pp1NQ/2P5/8/PP3PP1/2KR4 b - - 0 20",
+    "solution": [
+      "d8f6"
+    ],
+    "lastMove": {
+      "from": "e2",
+      "to": "h5"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, h6 walked into forced mate. Qf6 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 4,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187105661154",
+    "moveNumber": 20,
+    "evalSwing": 1500,
+    "blunderMoveSan": "h6",
+    "playedOn": "2026-11-13"
+  },
+  {
+    "id": "bl12",
+    "title": "Queen's Gambit Declined: Mate in 1 (White)",
+    "fen": "rnbq1rk1/ppp2pp1/8/3p2N1/3P2n1/2P5/P1Q1PPPP/R3KB1R w KQ - 3 11",
+    "solution": [
+      "c2h7"
+    ],
+    "lastMove": {
+      "from": "f6",
+      "to": "g4"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, h4 missed a forced mate. Qh7# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 5,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186840219784",
+    "moveNumber": 11,
+    "evalSwing": 1500,
+    "blunderMoveSan": "h4",
+    "playedOn": "2026-11-09"
+  },
+  {
+    "id": "bl13",
+    "title": "Scotch Game: Stop the Blunder (White)",
+    "fen": "r3r1k1/pp3pp1/7p/6q1/3Qb3/2P5/PP3PPP/RN2R1K1 w - - 0 16",
+    "solution": [
+      "g2g3"
+    ],
+    "lastMove": {
+      "from": "f5",
+      "to": "e4"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, Rxe4 walked into forced mate. g3 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 6,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185470375842",
+    "moveNumber": 16,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Rxe4",
+    "playedOn": "2026-10-17"
+  },
+  {
+    "id": "bl14",
+    "title": "Vienna Game: Find the Refutation (White)",
+    "fen": "r6r/pppQnkpp/3p4/2bN4/4Pq2/P7/1P1P2PP/n1B2K1R w - - 0 14",
+    "solution": [
+      "d5f4"
+    ],
+    "lastMove": {
+      "from": "f6",
+      "to": "f4"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Ke2 threw away the winning blow (~12.1 pawns). Nxf4 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 7,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186839818326",
+    "moveNumber": 14,
+    "evalSwing": 1207,
+    "blunderMoveSan": "Ke2",
+    "playedOn": "2026-11-09"
+  },
+  {
+    "id": "bl15",
+    "title": "Bishop's Opening: Endgame Conversion (Black)",
+    "fen": "8/2q5/KP6/P2n1k2/8/8/8/8 b - - 0 45",
+    "solution": [
+      "c7c5",
+      "a6b7",
+      "c5a5"
+    ],
+    "lastMove": {
+      "from": "b5",
+      "to": "b6"
+    },
+    "rating": 1260,
+    "themes": [
+      "personal",
+      "endgame"
+    ],
+    "cctCue": "Threat",
+    "explanation": "In the game, Nb4+ threw away the winning blow (~15.0 pawns). Qc5 Kb7 Qxa5 secures the winning endgame conversion.",
+    "hint": "Prioritize king activity, passed pawns, or exact forcing tempo.",
+    "dayRef": 16,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186206181030",
+    "moveNumber": 45,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Nb4+",
+    "playedOn": "2026-10-30"
+  },
+  {
+    "id": "bl16",
+    "title": "Slav Defense: Stop the Blunder (White)",
+    "fen": "8/p5pk/4p2p/5p1K/3Q1P1P/6r1/2q5/8 w - - 4 40",
+    "solution": [
+      "d4g7"
+    ],
+    "lastMove": {
+      "from": "c1",
+      "to": "c2"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Qe5 walked into forced mate. Qxg7+ is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 10,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187051566190",
+    "moveNumber": 40,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qe5",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl17",
+    "title": "Center Game: Stop the Blunder (Black)",
+    "fen": "8/4Q1kp/5pp1/8/2P1PK2/1P3P2/3rq1PP/8 b - - 1 43",
+    "solution": [
+      "g7g8"
+    ],
+    "lastMove": {
+      "from": "e5",
+      "to": "e7"
+    },
+    "rating": 1040,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, Kh6 walked into forced mate. Kg8 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 11,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186168373834",
+    "moveNumber": 43,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Kh6",
+    "playedOn": "2026-10-29"
+  },
+  {
+    "id": "bl18",
+    "title": "Pirc Defense: Endgame Conversion (Black)",
+    "fen": "4K3/5P2/7k/p5q1/P2n4/5r2/8/5n2 b - - 4 55",
+    "solution": [
+      "g5e5",
+      "e8f8",
+      "d4c6"
+    ],
+    "lastMove": {
+      "from": "f8",
+      "to": "e8"
+    },
+    "rating": 1260,
+    "themes": [
+      "personal",
+      "endgame"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Qf6 threw away the winning blow (~15.0 pawns). Qe5+ Kf8 Nc6 secures the winning endgame conversion.",
+    "hint": "Prioritize king activity, passed pawns, or exact forcing tempo.",
+    "dayRef": 19,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187172588930",
+    "moveNumber": 55,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Qf6",
+    "playedOn": "2026-11-14"
+  },
+  {
+    "id": "bl19",
+    "title": "Reti Opening: Find the Refutation (Black)",
+    "fen": "8/7p/6pk/1p3p2/pPp2P2/P2Q4/1b3BKP/8 b - - 4 45",
+    "solution": [
+      "c4d3"
+    ],
+    "lastMove": {
+      "from": "d7",
+      "to": "d3"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Bf6 threw away the winning blow (~10.5 pawns). cxd3 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 13,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185506560650",
+    "moveNumber": 45,
+    "evalSwing": 1054,
+    "blunderMoveSan": "Bf6",
+    "playedOn": "2026-10-18"
+  },
+  {
+    "id": "bl20",
+    "title": "Englund Gambit: Find the Refutation (White)",
+    "fen": "4r3/2q4k/5p1p/pQ6/8/P3P1P1/1P3PKP/8 w - - 1 45",
+    "solution": [
+      "b5e8"
+    ],
+    "lastMove": {
+      "from": "g7",
+      "to": "c7"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Qf5+ threw away the winning blow (~7.5 pawns). Qxe8 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 14,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186103846098",
+    "moveNumber": 45,
+    "evalSwing": 749,
+    "blunderMoveSan": "Qf5+",
+    "playedOn": "2026-10-28"
+  },
+  {
+    "id": "bl21",
+    "title": "Pirc Defense: Discovered Attack (Black)",
+    "fen": "2k3rr/p4p2/3p1p2/2p1p2b/P3P3/4B1Pq/2PQ1P2/RR4K1 b - - 0 24",
+    "solution": [
+      "h3h1",
+      "g1h1",
+      "h5f3"
+    ],
+    "lastMove": {
+      "from": "g2",
+      "to": "g3"
+    },
+    "rating": 1220,
+    "themes": [
+      "personal",
+      "discovered"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Rxg3+ threw away the winning blow (~15.0 pawns). Qh1+ Kxh1 Bf3+ opens a deadly discovered check.",
+    "hint": "Move the queen with tempo to unleash the piece lined up behind it.",
+    "dayRef": 8,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187051115840",
+    "moveNumber": 24,
+    "evalSwing": 1500,
+    "blunderMoveSan": "Rxg3+",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl22",
+    "title": "Old Benoni Defense: Mate in 1 (Black)",
+    "fen": "1r5k/5ppp/3p1q2/2pP1P2/nP4PN/P3Q3/1P5P/1K1R3R b - - 0 26",
+    "solution": [
+      "f6b2"
+    ],
+    "lastMove": {
+      "from": "c3",
+      "to": "b4"
+    },
+    "rating": 820,
+    "themes": [
+      "personal",
+      "mate1"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, cxb4 missed a forced mate. Qxb2# delivers immediate checkmate.",
+    "hint": "Scan forcing checks — your queen can finish the king immediately.",
+    "dayRef": 9,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187036336178",
+    "moveNumber": 26,
+    "evalSwing": 1500,
+    "blunderMoveSan": "cxb4",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl23",
+    "title": "Queen's Gambit Declined: Find the Refutation (White)",
+    "fen": "r7/kpp2Q1p/5p2/p3pB2/2q5/P1P5/4KP1P/2R5 w - - 6 27",
+    "solution": [
+      "f7c4"
+    ],
+    "lastMove": {
+      "from": "c6",
+      "to": "c4"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Kd2 threw away the winning blow (~12.1 pawns). Qxc4 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 10,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185568277928",
+    "moveNumber": 27,
+    "evalSwing": 1207,
+    "blunderMoveSan": "Kd2",
+    "playedOn": "2026-10-19"
+  },
+  {
+    "id": "bl24",
+    "title": "Modern Defense: Find the Refutation (White)",
+    "fen": "rn2k1nr/ppp2pbp/5qp1/4p3/3P1B2/2NB1QP1/PPP4P/R3K2R w KQkq - 0 11",
+    "solution": [
+      "d4e5",
+      "f6b6",
+      "c3d5"
+    ],
+    "lastMove": {
+      "from": "d6",
+      "to": "e5"
+    },
+    "rating": 1220,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Bxe5 threw away the winning blow (~12.0 pawns). dxe5 Qb6 Nd5 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 3,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186847216394",
+    "moveNumber": 11,
+    "evalSwing": 1199,
+    "blunderMoveSan": "Bxe5",
+    "playedOn": "2026-11-09"
+  },
+  {
+    "id": "bl25",
+    "title": "Queen's Pawn Opening: Find the Refutation (White)",
+    "fen": "4rr1k/2Q3pp/p7/1p3B2/3np1P1/2q5/P1P2P1P/3RR1K1 w - - 1 23",
+    "solution": [
+      "c7c3"
+    ],
+    "lastMove": {
+      "from": "c6",
+      "to": "d4"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Bxe4 threw away the winning blow (~11.8 pawns). Qxc3 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 12,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187053046612",
+    "moveNumber": 23,
+    "evalSwing": 1184,
+    "blunderMoveSan": "Bxe4",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl26",
+    "title": "Mieses Opening 1...d5: Find the Refutation (Black)",
+    "fen": "r3r1k1/p2R1ppp/1pQ5/1P1p2P1/1B6/P3P2P/5nKR/3q4 b - - 0 25",
+    "solution": [
+      "f2e4"
+    ],
+    "lastMove": {
+      "from": "c7",
+      "to": "d7"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Safety",
+    "explanation": "In the game, Qh1+ threw away the winning blow (~11.7 pawns). Ne4 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 13,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185471335538",
+    "moveNumber": 25,
+    "evalSwing": 1166,
+    "blunderMoveSan": "Qh1+",
+    "playedOn": "2026-10-17"
+  },
+  {
+    "id": "bl27",
+    "title": "Indian Game: Find the Refutation (White)",
+    "fen": "r4rk1/5pp1/p2p4/3Q3p/1P2p2P/P3P3/4KPP1/q6R w - - 2 21",
+    "solution": [
+      "h1a1"
+    ],
+    "lastMove": {
+      "from": "e8",
+      "to": "g8"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Rh3 threw away the winning blow (~11.3 pawns). Rxa1 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 14,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186208793652",
+    "moveNumber": 21,
+    "evalSwing": 1128,
+    "blunderMoveSan": "Rh3",
+    "playedOn": "2026-10-30"
+  },
+  {
+    "id": "bl28",
+    "title": "Pirc Defense: Find the Refutation (Black)",
+    "fen": "2rq2k1/p2r2p1/4p2p/1p2Q3/3R1P2/2Pp3P/PP1R2P1/2K5 b - - 1 29",
+    "solution": [
+      "d7d4"
+    ],
+    "lastMove": {
+      "from": "e4",
+      "to": "d4"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Qh4 threw away the winning blow (~11.2 pawns). Rxd4 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 8,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186794359620",
+    "moveNumber": 29,
+    "evalSwing": 1122,
+    "blunderMoveSan": "Qh4",
+    "playedOn": "2026-11-08"
+  },
+  {
+    "id": "bl29",
+    "title": "Queen's Pawn Opening: Find the Refutation (White)",
+    "fen": "1k1r1bnr/ppp1qp1p/3p4/1N1Pp2p/2P1P3/3BQ2P/PP3PP1/2KR3R w - - 2 16",
+    "solution": [
+      "e3a7"
+    ],
+    "lastMove": {
+      "from": "f6",
+      "to": "g8"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, Be2 threw away the winning blow (~10.8 pawns). Qxa7+ is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 1,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/185712001500",
+    "moveNumber": 16,
+    "evalSwing": 1076,
+    "blunderMoveSan": "Be2",
+    "playedOn": "2026-10-21"
+  },
+  {
+    "id": "bl30",
+    "title": "Modern Defense: Find the Refutation (Black)",
+    "fen": "3r2k1/2p1Bpbp/6p1/p3p3/q3Q3/7P/1PP2PP1/5RK1 b - - 1 24",
+    "solution": [
+      "a4e4"
+    ],
+    "lastMove": {
+      "from": "c5",
+      "to": "e7"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Re8 threw away the winning blow (~10.7 pawns). Qxe4 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 10,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/187060164316",
+    "moveNumber": 24,
+    "evalSwing": 1068,
+    "blunderMoveSan": "Re8",
+    "playedOn": "2026-11-12"
+  },
+  {
+    "id": "bl31",
+    "title": "Pirc Defense: Find the Refutation (Black)",
+    "fen": "4r1k1/5pp1/8/p3P2R/1p6/6QP/1Pq2PP1/6K1 b - - 1 30",
+    "solution": [
+      "c2d1",
+      "g1h2",
+      "d1h5"
+    ],
+    "lastMove": {
+      "from": "h6",
+      "to": "h5"
+    },
+    "rating": 1220,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Check",
+    "explanation": "In the game, a4 threw away the winning blow (~9.8 pawns). Qd1+ Kh2 Qxh5 is the winning continuation that seizes the advantage.",
+    "hint": "Before drifting, scan Checks and Captures — one forcing move wins decisively.",
+    "dayRef": 11,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186895397072",
+    "moveNumber": 30,
+    "evalSwing": 977,
+    "blunderMoveSan": "a4",
+    "playedOn": "2026-11-10"
+  },
+  {
+    "id": "bl32",
+    "title": "Slav Defense: Stop the Blunder (White)",
+    "fen": "3r3r/p2nk1pp/2QNpp2/q1Pp4/2n2Bb1/4PN2/P3KPPP/R4B1R w - - 2 18",
+    "solution": [
+      "d6c4"
+    ],
+    "lastMove": {
+      "from": "f5",
+      "to": "g4"
+    },
+    "rating": 940,
+    "themes": [
+      "personal",
+      "blunderspot"
+    ],
+    "cctCue": "Capture",
+    "explanation": "In the game, Nc8+ blundered (~9.7 pawns). Nxc4 is the only sound move defending the position.",
+    "hint": "Before moving, check opponent threats — only one move keeps your position intact.",
+    "dayRef": 4,
+    "source": "bharat_blitz",
+    "gameUrl": "https://www.chess.com/game/live/186794814648",
+    "moveNumber": 18,
+    "evalSwing": 973,
+    "blunderMoveSan": "Nc8+",
+    "playedOn": "2026-11-08"
+  }
+]

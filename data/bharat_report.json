@@ -1,0 +1,795 @@
+{
+  "username": "bharatschess",
+  "generatedAt": "2026-12-30T18:15:24Z",
+  "filterRule": "strictly-blitz-no-bullet",
+  "stats": {
+    "rapidRating": 1157,
+    "rapidBest": 1157,
+    "rapidRd": 106,
+    "rapidRecord": {
+      "win": 569,
+      "loss": 521,
+      "draw": 49
+    },
+    "blitzRating": 848,
+    "blitzBest": 943,
+    "blitzRecord": {
+      "win": 1355,
+      "loss": 1434,
+      "draw": 110
+    },
+    "tacticsHighest": 1527,
+    "tacticsLowest": 1425,
+    "puzzleRushBest": 18
+  },
+  "blitzSummary": {
+    "gamesAnalyzed": 348,
+    "wins": 183,
+    "losses": 157,
+    "draws": 8,
+    "winRate": 52.6,
+    "avgLossMoves": 31.2,
+    "avgWinMoves": 31.4,
+    "shortLossesLe20": 42,
+    "longLossesGe40": 38,
+    "checkmateLosses": 57,
+    "timeoutLosses": 16,
+    "resignLosses": 79,
+    "abandonedLosses": 5,
+    "avgAccWhite": 66.6,
+    "avgAccBlack": 68.7,
+    "timeControls": {
+      "300": 236,
+      "180+2": 90,
+      "300+5": 13,
+      "300+3": 7,
+      "300+2": 2
+    },
+    "phaseLosses": {
+      "openingLe12": 15,
+      "earlyMid13to22": 35,
+      "mid23to39": 69,
+      "endgameGe40": 38
+    }
+  },
+  "openingsWhite": [
+    {
+      "name": "Queen's Pawn Opening",
+      "games": 39,
+      "wins": 17,
+      "losses": 21,
+      "draws": 1,
+      "winRate": 43.6
+    },
+    {
+      "name": "Queen's Gambit Declined",
+      "games": 16,
+      "wins": 9,
+      "losses": 7,
+      "draws": 0,
+      "winRate": 56.2
+    },
+    {
+      "name": "Sicilian Defense",
+      "games": 13,
+      "wins": 6,
+      "losses": 7,
+      "draws": 0,
+      "winRate": 46.2
+    },
+    {
+      "name": "Vienna Game",
+      "games": 11,
+      "wins": 6,
+      "losses": 5,
+      "draws": 0,
+      "winRate": 54.5
+    },
+    {
+      "name": "Queen's Gambit Accepted",
+      "games": 10,
+      "wins": 7,
+      "losses": 2,
+      "draws": 1,
+      "winRate": 70.0
+    },
+    {
+      "name": "Scotch Game",
+      "games": 8,
+      "wins": 3,
+      "losses": 4,
+      "draws": 1,
+      "winRate": 37.5
+    },
+    {
+      "name": "Englund Gambit",
+      "games": 7,
+      "wins": 5,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 71.4
+    },
+    {
+      "name": "Indian Game",
+      "games": 6,
+      "wins": 3,
+      "losses": 3,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Slav Defense",
+      "games": 6,
+      "wins": 1,
+      "losses": 5,
+      "draws": 0,
+      "winRate": 16.7
+    },
+    {
+      "name": "Ponziani Opening",
+      "games": 5,
+      "wins": 4,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 80.0
+    },
+    {
+      "name": "Scandinavian Defense",
+      "games": 5,
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 60.0
+    },
+    {
+      "name": "Italian Game",
+      "games": 5,
+      "wins": 2,
+      "losses": 3,
+      "draws": 0,
+      "winRate": 40.0
+    },
+    {
+      "name": "Caro-Kann Defense",
+      "games": 4,
+      "wins": 4,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Modern Defense",
+      "games": 4,
+      "wins": 2,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "King's Gambit",
+      "games": 3,
+      "wins": 2,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 66.7
+    },
+    {
+      "name": "London System",
+      "games": 3,
+      "wins": 1,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 33.3
+    },
+    {
+      "name": "French Defense",
+      "games": 3,
+      "wins": 0,
+      "losses": 2,
+      "draws": 1,
+      "winRate": 0.0
+    },
+    {
+      "name": "Nimzowitsch Defense",
+      "games": 2,
+      "wins": 2,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Van't Kruijs Opening",
+      "games": 2,
+      "wins": 2,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "King's Pawn Opening",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Reti Opening",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Alekhine's Defense",
+      "games": 2,
+      "wins": 0,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Center Game",
+      "games": 2,
+      "wins": 0,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Bishop's Opening",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Old Indian Defense",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Philidor Defense",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Semi Slav Defense",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Torre Attack",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "English Defense",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Old Benoni Defense",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Petrov's Defense",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Ruy Lopez",
+      "games": 1,
+      "wins": 0,
+      "losses": 0,
+      "draws": 1,
+      "winRate": 0.0
+    },
+    {
+      "name": "Tarrasch Defense",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Tarrasch Defense 4.Nf3",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    }
+  ],
+  "openingsBlack": [
+    {
+      "name": "Pirc Defense",
+      "games": 25,
+      "wins": 16,
+      "losses": 7,
+      "draws": 2,
+      "winRate": 64.0
+    },
+    {
+      "name": "Queen's Pawn Opening",
+      "games": 22,
+      "wins": 8,
+      "losses": 13,
+      "draws": 1,
+      "winRate": 36.4
+    },
+    {
+      "name": "Caro-Kann Defense",
+      "games": 18,
+      "wins": 12,
+      "losses": 6,
+      "draws": 0,
+      "winRate": 66.7
+    },
+    {
+      "name": "Modern Defense",
+      "games": 10,
+      "wins": 4,
+      "losses": 6,
+      "draws": 0,
+      "winRate": 40.0
+    },
+    {
+      "name": "Bishop's Opening",
+      "games": 9,
+      "wins": 6,
+      "losses": 3,
+      "draws": 0,
+      "winRate": 66.7
+    },
+    {
+      "name": "King's Pawn Opening",
+      "games": 8,
+      "wins": 4,
+      "losses": 4,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Philidor Defense",
+      "games": 7,
+      "wins": 5,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 71.4
+    },
+    {
+      "name": "Italian Game",
+      "games": 7,
+      "wins": 4,
+      "losses": 3,
+      "draws": 0,
+      "winRate": 57.1
+    },
+    {
+      "name": "Giuoco Piano",
+      "games": 7,
+      "wins": 3,
+      "losses": 4,
+      "draws": 0,
+      "winRate": 42.9
+    },
+    {
+      "name": "Ruy Lopez",
+      "games": 7,
+      "wins": 2,
+      "losses": 5,
+      "draws": 0,
+      "winRate": 28.6
+    },
+    {
+      "name": "Nimzowitsch Defense",
+      "games": 6,
+      "wins": 2,
+      "losses": 4,
+      "draws": 0,
+      "winRate": 33.3
+    },
+    {
+      "name": "English Opening",
+      "games": 5,
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 60.0
+    },
+    {
+      "name": "Sicilian Defense",
+      "games": 5,
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 60.0
+    },
+    {
+      "name": "Scotch Game",
+      "games": 4,
+      "wins": 4,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Slav Defense",
+      "games": 4,
+      "wins": 1,
+      "losses": 3,
+      "draws": 0,
+      "winRate": 25.0
+    },
+    {
+      "name": "Center Game",
+      "games": 3,
+      "wins": 3,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "King's Gambit",
+      "games": 3,
+      "wins": 3,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Scandinavian Defense",
+      "games": 3,
+      "wins": 3,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Three Knights Opening",
+      "games": 3,
+      "wins": 2,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 66.7
+    },
+    {
+      "name": "Reti Opening",
+      "games": 3,
+      "wins": 1,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 33.3
+    },
+    {
+      "name": "Grob Opening Grob",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "King's Indian Defense",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Kings Fianchetto Opening",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Ponziani Opening",
+      "games": 2,
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 50.0
+    },
+    {
+      "name": "Vienna Game",
+      "games": 2,
+      "wins": 0,
+      "losses": 2,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Englund Gambit",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Kings Indian Attack",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "London System",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Polish Opening 1...e5",
+      "games": 1,
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "winRate": 100.0
+    },
+    {
+      "name": "Mieses Opening 1...d5",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Old Benoni Defense",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Queen's Gambit Declined",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    },
+    {
+      "name": "Van't Kruijs Opening",
+      "games": 1,
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.0
+    }
+  ],
+  "coachDiagnosis": [
+    "Huge puzzle-to-board gap: Tactics Peak is 1527 and Rapid is 1157, while Blitz sits at 848 (679 pts below tactics peak). You already see tactics when calm — the leak is one-move blunder checks under time pressure.",
+    "Checkmate vulnerability: 57/157 Blitz losses (36.3%) end in checkmate, and 42/157 (26.8%) end in 20 moves or fewer. A mandatory 2-second CCT check (Checks, Captures, Threats) eliminates most early mates.",
+    "White repertoire split: QGA 7W-2L-1D (70%), QGD 9W-7L-0D (56%), and Englund refutation 5W-2L-0D (71%) win consistently, while drift in generic Queen's Pawn 17W-21L-1D (44%), Slav 1W-5L-0D (17%), and Scotch 3W-4L-1D (38%) drains points.",
+    "Black repertoire split: Caro-Kann 12W-6L-0D (67%) is a genuine weapon vs 1.e4, and Pirc 16W-7L-2D (64%) held up well, whereas generic Queen's Pawn 8W-13L-1D (36%), Ruy Lopez 2W-5L-0D (29%), and Giuoco Piano 3W-4L-0D (43%) bleed rating.",
+    "Endgame conversion leak: 38/157 losses (24.2%) reach move 40+, and 16/157 (10.2%) end in timeout. Transition to 10+0 Rapid games and master opposition, key squares, Philidor, and Lucena to turn late scrambles into clean points.",
+    "On Chess.com-reviewed Blitz games, accuracy averages 66.6% as White (12 games) and 68.7% as Black (12 games) — raising Rapid accuracy past 78% is the single fastest bridge to 1500."
+  ],
+  "topLeaks": [
+    {
+      "title": "Checkmate & Early-Game Collapses",
+      "metric": "57/157 mates (36.3%) · 42 losses ≤20 moves",
+      "fix": "Run the CCT + King Safety guardrail before every move, and drill Week 1 Anti-Scholar's / early-trap lines (b5) + mate-in-1 vision.",
+      "targetRoute": "train:blunders"
+    },
+    {
+      "title": "Black vs 1.d4 Structure Drift",
+      "metric": "Queen's Pawn Defense 8W-13L-1D (36%)",
+      "fix": "Replace improvising with the structured Queen's Gambit Declined (b2) and Anti-London setup (b3): ...d5, ...e6, ...Nf6, ...c5.",
+      "targetRoute": "openings:b2"
+    },
+    {
+      "title": "White Non-QG Drift & Scotch Losses",
+      "metric": "Queen's Pawn 17W-21L-1D (44%) · Scotch 3W-4L-1D (38%)",
+      "fix": "Standardize around Queen's Gambit (w1) and structured London (w2) vs 1...d5, and swap Scotch for Vienna Game (w4).",
+      "targetRoute": "openings:w2"
+    },
+    {
+      "title": "Move 40+ Endgame & Flag Losses",
+      "metric": "38/157 losses ≥40 moves (24.2%) · 16 timeouts",
+      "fix": "Switch rated play to 10+0 Rapid and drill opposition, Lucena, Philidor, and K+R conversion in the Endgame Lab.",
+      "targetRoute": "train:endgames"
+    },
+    {
+      "title": "1...e5 Tactical Leaks (Ruy / Giuoco)",
+      "metric": "Ruy Lopez 2W-5L-0D (29%) · Giuoco 3W-4L-0D (43%)",
+      "fix": "Commit 100% to your Caro-Kann weapon (b1) against 1.e4 instead of split 1...e5 setups.",
+      "targetRoute": "openings:b1"
+    },
+    {
+      "title": "White vs Slav & Caro-Kann/French Prep",
+      "metric": "Slav 1W-5L-0D (17%) · Sicilian 6W-7L-0D (46%)",
+      "fix": "Learn structured QG Exchange vs Slav (w1), Alapin 2.c3 vs Sicilian (w5), and Advance/Exchange plans (w6).",
+      "targetRoute": "openings:w1"
+    }
+  ],
+  "targetMilestones": [
+    {
+      "day": 1,
+      "label": "Baseline Audit & CCT Habit",
+      "rapidTarget": 1157,
+      "accuracyTarget": 68
+    },
+    {
+      "day": 7,
+      "label": "Stop Bleeding (Zero ≤20-Move Mates)",
+      "rapidTarget": 1200,
+      "accuracyTarget": 72
+    },
+    {
+      "day": 14,
+      "label": "12-Opening Core & Fork/Pin Vision",
+      "rapidTarget": 1280,
+      "accuracyTarget": 75
+    },
+    {
+      "day": 21,
+      "label": "Endgame Conversion & Blunder Check",
+      "rapidTarget": 1380,
+      "accuracyTarget": 78
+    },
+    {
+      "day": 30,
+      "label": "1500 Rapid Execution Peak",
+      "rapidTarget": 1500,
+      "accuracyTarget": 82
+    }
+  ],
+  "sampleCheckmateLossUrls": [
+    {
+      "url": "https://www.chess.com/game/live/185469262668",
+      "color": "b",
+      "opening": "Bishop's Opening",
+      "moves": 4,
+      "result": "checkmated",
+      "opponentRating": 644
+    },
+    {
+      "url": "https://www.chess.com/game/live/187172557772",
+      "color": "b",
+      "opening": "Modern Defense",
+      "moves": 10,
+      "result": "checkmated",
+      "opponentRating": 863
+    },
+    {
+      "url": "https://www.chess.com/game/live/185707823630",
+      "color": "w",
+      "opening": "Slav Defense",
+      "moves": 17,
+      "result": "checkmated",
+      "opponentRating": 867
+    },
+    {
+      "url": "https://www.chess.com/game/live/187115350060",
+      "color": "w",
+      "opening": "Sicilian Defense",
+      "moves": 18,
+      "result": "checkmated",
+      "opponentRating": 824
+    },
+    {
+      "url": "https://www.chess.com/game/live/187032647734",
+      "color": "b",
+      "opening": "Pirc Defense",
+      "moves": 18,
+      "result": "checkmated",
+      "opponentRating": 790
+    },
+    {
+      "url": "https://www.chess.com/game/live/185568478922",
+      "color": "b",
+      "opening": "Bishop's Opening",
+      "moves": 18,
+      "result": "checkmated",
+      "opponentRating": 747
+    },
+    {
+      "url": "https://www.chess.com/game/live/185627931028",
+      "color": "b",
+      "opening": "Giuoco Piano",
+      "moves": 18,
+      "result": "checkmated",
+      "opponentRating": 716
+    },
+    {
+      "url": "https://www.chess.com/game/live/185786102958",
+      "color": "w",
+      "opening": "Center Game",
+      "moves": 19,
+      "result": "checkmated",
+      "opponentRating": 871
+    },
+    {
+      "url": "https://www.chess.com/game/live/186840764520",
+      "color": "b",
+      "opening": "Reti Opening",
+      "moves": 19,
+      "result": "checkmated",
+      "opponentRating": 851
+    },
+    {
+      "url": "https://www.chess.com/game/live/186794814648",
+      "color": "w",
+      "opening": "Slav Defense",
+      "moves": 19,
+      "result": "checkmated",
+      "opponentRating": 832
+    },
+    {
+      "url": "https://www.chess.com/game/live/186205529256",
+      "color": "b",
+      "opening": "Caro-Kann Defense",
+      "moves": 20,
+      "result": "checkmated",
+      "opponentRating": 834
+    },
+    {
+      "url": "https://www.chess.com/game/live/185798978662",
+      "color": "w",
+      "opening": "Queen's Pawn Opening",
+      "moves": 20,
+      "result": "checkmated",
+      "opponentRating": 826
+    },
+    {
+      "url": "https://www.chess.com/game/live/185708193262",
+      "color": "b",
+      "opening": "King's Pawn Opening",
+      "moves": 21,
+      "result": "checkmated",
+      "opponentRating": 868
+    },
+    {
+      "url": "https://www.chess.com/game/live/185751294186",
+      "color": "b",
+      "opening": "Pirc Defense",
+      "moves": 22,
+      "result": "checkmated",
+      "opponentRating": 977
+    },
+    {
+      "url": "https://www.chess.com/game/live/186168990512",
+      "color": "w",
+      "opening": "English Defense",
+      "moves": 22,
+      "result": "checkmated",
+      "opponentRating": 853
+    }
+  ]
+}

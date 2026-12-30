@@ -1,0 +1,115 @@
+/* Warm Dark Grandmaster Studio — Design Tokens */
+:root {
+  /* Core surfaces */
+  --bg-0: #0e1012;
+  --bg-1: #15181c;
+  --bg-2: #1d2127;
+  --bg-3: #262b33;
+  --bg-elevated: #20252c;
+  --bg-glass: rgba(21, 24, 28, 0.88);
+
+  /* Warm ivory-tinted hairline borders */
+  --border: rgba(255, 244, 224, 0.08);
+  --border-strong: rgba(255, 244, 224, 0.14);
+  --border-gold: rgba(217, 155, 56, 0.35);
+
+  /* Typography colors */
+  --text-1: #f5f1e8;
+  --text-2: #b5afa3;
+  --text-3: #7d786e;
+  --text-inverse: #14120e;
+
+  /* Semantic accents (warm editorial palette, zero neon) */
+  --gold: #d99b38;
+  --gold-bright: #eab04e;
+  --gold-soft: rgba(217, 155, 56, 0.14);
+  --gold-glow: rgba(217, 155, 56, 0.28);
+
+  --emerald: #4ea676;
+  --emerald-soft: rgba(78, 166, 118, 0.15);
+  --crimson: #d65a52;
+  --crimson-soft: rgba(214, 90, 82, 0.16);
+  --amber: #e2a93b;
+  --amber-soft: rgba(226, 169, 59, 0.15);
+  --blue: #5f8fcf;
+  --blue-soft: rgba(95, 143, 207, 0.15);
+
+  /* Board theme defaults (emerald) */
+  --sq-light: #ebe4d1;
+  --sq-dark: #5f855c;
+  --sq-highlight-light: #d7cb6e;
+  --sq-highlight-dark: #8fa349;
+  --sq-select: rgba(217, 155, 56, 0.56);
+  --sq-coord-on-light: #4f6f4c;
+  --sq-coord-on-dark: #ede7d6;
+
+  /* Fonts */
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.52);
+  --shadow-board: 0 12px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 244, 224, 0.08);
+
+  /* Layout & Safe Areas */
+  --app-max-width: 520px;
+  --nav-height: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dur-fast: 130ms;
+  --dur-base: 210ms;
+  --dur-slow: 320ms;
+}
+
+/* Switchable Board Themes */
+[data-board-theme='emerald'] {
+  --sq-light: #ebe4d1;
+  --sq-dark: #5f855c;
+  --sq-highlight-light: #e0cf74;
+  --sq-highlight-dark: #93a64c;
+  --sq-coord-on-light: #4e6d4b;
+  --sq-coord-on-dark: #eee8d8;
+}
+
+[data-board-theme='walnut'] {
+  --sq-light: #e8d8be;
+  --sq-dark: #9e734e;
+  --sq-highlight-light: #e5c676;
+  --sq-highlight-dark: #c09142;
+  --sq-coord-on-light: #815b3b;
+  --sq-coord-on-dark: #f2e5ce;
+}
+
+[data-board-theme='slate'] {
+  --sq-light: #dce2e8;
+  --sq-dark: #596878;
+  --sq-highlight-light: #d6c982;
+  --sq-highlight-dark: #7d8f5d;
+  --sq-coord-on-light: #465361;
+  --sq-coord-on-dark: #e8edf2;
+}
