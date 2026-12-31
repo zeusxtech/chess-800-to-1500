@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { PieceColor } from './types';
+import { pickBookMove } from './openingBook';
 
 export interface EngineLine {
   multipv: number;
@@ -32,9 +33,21 @@ export interface BlunderCheckResult {
   reason: string;
   bestMoveUci: string;
   bestMoveSan: string;
+  bestMoveTip: string;
   playedSan: string;
   opponentReplySan?: string;
 }
+
+export interface CoachHintResult {
+  bestMoveUci: string;
+  bestMoveSan: string;
+  tip: string;
+  scoreCp: number;
+  mate: number | null;
+  engine: 'stockfish18' | 'fallback';
+}
+
+export type EngineStatus = 'idle' | 'loading' | 'stockfish18' | 'fallback';
 
 const PIECE_VALUES: Record<string, number> = {
   p: 100,
@@ -43,6 +56,15 @@ const PIECE_VALUES: Record<string, number> = {
   r: 500,
   q: 900,
   k: 0,
+};
+
+const PIECE_NAMES: Record<string, string> = {
+  p: 'pawn',
+  n: 'knight',
+  b: 'bishop',
+  r: 'rook',
+  q: 'queen',
+  k: 'king',
 };
 
 function clampCp(cp: number): number {
@@ -63,6 +85,57 @@ function uciToSan(fen: string, uci: string): string {
   }
 }
 
+/**
+ * Generates a short, human-friendly coaching explanation for any suggested move.
+ */
+export function describeMoveCoachTip(fen: string, uci: string): string {
+  if (!uci || uci.length < 4) return 'Look for your most active, safe piece move.';
+  try {
+    const chess = new Chess(fen);
+    const from = uci.slice(0, 2);
+    const to = uci.slice(2, 4);
+    const promotion = uci.length >= 5 ? (uci[4] as 'q' | 'r' | 'b' | 'n') : undefined;
+    const movingPiece = chess.get(from as Parameters<Chess['get']>[0]);
+    const targetPiece = chess.get(to as Parameters<Chess['get']>[0]);
+    const m = chess.move({ from, to, promotion });
+    if (!m) return 'Look for a safer developing move.';
+
+    if (chess.isCheckmate()) return `Delivers checkmate immediately with ${m.san}!`;
+    if (m.flags.includes('k')) return 'Castles kingside to tuck your king safely away and activate the rook.';
+    if (m.flags.includes('q')) return 'Castles queenside to safeguard your king and bring the rook to the d-file.';
+    if (m.promotion) return `Promotes your pawn to a ${PIECE_NAMES[m.promotion] || 'queen'}!`;
+    if (m.san.includes('+')) {
+      return m.captured
+        ? `Captures the ${PIECE_NAMES[m.captured] || 'piece'} with check — strong forcing move!`
+        : `Gives check with your ${PIECE_NAMES[m.piece] || 'piece'} to keep the initiative.`;
+    }
+    if (m.captured && targetPiece) {
+      const gained = (PIECE_VALUES[m.captured] ?? 0) - (PIECE_VALUES[m.piece] ?? 0);
+      if (gained >= 150) {
+        return `Wins material — grabs the ${PIECE_NAMES[m.captured] || 'piece'} on ${to}!`;
+      }
+      return `Captures on ${to} to simplify safely and control the position.`;
+    }
+    const startRank = m.color === 'w' ? '1' : '8';
+    const centerSquares = new Set(['d4', 'e4', 'd5', 'e5', 'c4', 'f4', 'c5', 'f5']);
+    if ((m.piece === 'n' || m.piece === 'b') && from[1] === startRank) {
+      return `Develops your ${PIECE_NAMES[m.piece]} toward the center and speeds up castling.`;
+    }
+    if (m.piece === 'p' && centerSquares.has(to)) {
+      return `Claims central space with your pawn and opens lines for your pieces.`;
+    }
+    if (m.piece === 'r' && (to[0] === 'd' || to[0] === 'e' || to[0] === 'c')) {
+      return `Brings your rook onto an active central file.`;
+    }
+    if (movingPiece && (movingPiece.type === 'q' || movingPiece.type === 'r' || movingPiece.type === 'b' || movingPiece.type === 'n')) {
+      return `Repositions your ${PIECE_NAMES[movingPiece.type]} to a safer, more active square (${to}).`;
+    }
+    return `Solid practical move (${m.san}) improving your position safely.`;
+  } catch {
+    return 'Improves safety and activity.';
+  }
+}
+
 function evalMaterialFallback(chess: Chess): number {
   if (chess.isCheckmate()) {
     return chess.turn() === 'w' ? -1500 : 1500;
@@ -75,7 +148,6 @@ function evalMaterialFallback(chess: Chess): number {
       const p = board[r][c];
       if (!p) continue;
       let val = PIECE_VALUES[p.type] ?? 0;
-      // Mild center & advancement bonus
       const centerDist = Math.abs(3.5 - c) + Math.abs(3.5 - r);
       if (p.type === 'n' || p.type === 'b' || p.type === 'p') {
         val += Math.round((4 - centerDist) * 4);
@@ -100,7 +172,6 @@ function alphabeta(
     return evalMaterialFallback(chess);
   }
   const moves = chess.moves({ verbose: true });
-  // Order captures first for speed
   moves.sort((a, b) => {
     const ca = a.captured ? PIECE_VALUES[a.captured] ?? 0 : 0;
     const cb = b.captured ? PIECE_VALUES[b.captured] ?? 0 : 0;
@@ -191,6 +262,56 @@ function fallbackAnalyze(fen: string, multiPv = 1): EngineAnalysis {
   };
 }
 
+/**
+ * Selects a human-like move from Stockfish MultiPV lines using softmax temperature
+ * calibrated to real Chess.com Rapid Elo ratings (no weird engine self-destructs).
+ */
+function pickHumanMoveFromLines(lines: EngineLine[], targetElo: number): string {
+  if (lines.length === 0) return '';
+  if (lines.length === 1) return lines[0].bestMoveUci;
+
+  // Always take obvious mate-in-1 / forced mates cleanly at >=1100
+  if (lines[0].mateMover !== null && lines[0].mateMover > 0 && lines[0].mateMover <= 2 && targetElo >= 1000) {
+    return lines[0].bestMoveUci;
+  }
+
+  const topCp = lines[0].scoreCpMover;
+  // Calibrated temperature (higher = more human inaccuracies/variety) & max tolerable drop
+  const cfg =
+    targetElo <= 950
+      ? { temp: 145, maxDrop: 260, blunderChance: 0.14 }
+      : targetElo <= 1150
+        ? { temp: 95, maxDrop: 170, blunderChance: 0.08 }
+        : targetElo <= 1350
+          ? { temp: 58, maxDrop: 110, blunderChance: 0.04 }
+          : targetElo <= 1550
+            ? { temp: 34, maxDrop: 65, blunderChance: 0.0 }
+            : { temp: 18, maxDrop: 35, blunderChance: 0.0 };
+
+  const candidates = lines.filter((l) => topCp - l.scoreCpMover <= cfg.maxDrop && l.bestMoveUci);
+  if (candidates.length === 0) return lines[0].bestMoveUci;
+
+  // Small realistic chance of a natural human slip at <=1300
+  if (cfg.blunderChance > 0 && lines.length >= 3 && Math.random() < cfg.blunderChance) {
+    const slipped = lines[lines.length - 1];
+    if (slipped.mateMover === null && topCp - slipped.scoreCpMover <= 380) {
+      return slipped.bestMoveUci;
+    }
+  }
+
+  const weights = candidates.map((l) => {
+    const diff = Math.max(0, topCp - l.scoreCpMover);
+    return Math.exp(-diff / cfg.temp);
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i].bestMoveUci;
+  }
+  return candidates[0].bestMoveUci;
+}
+
 class StockfishService {
   private worker: Worker | null = null;
   private ready = false;
@@ -198,9 +319,14 @@ class StockfishService {
   private queue: Promise<void> = Promise.resolve();
   private activeHandler: ((line: string) => void) | null = null;
   private failed = false;
+  private status: EngineStatus = 'idle';
 
   isReady(): boolean {
     return this.ready && Boolean(this.worker);
+  }
+
+  getStatus(): EngineStatus {
+    return this.status;
   }
 
   async init(): Promise<boolean> {
@@ -208,9 +334,11 @@ class StockfishService {
     if (this.failed) return false;
     if (this.initPromise) return this.initPromise;
 
+    this.status = 'loading';
     this.initPromise = new Promise<boolean>((resolve) => {
       if (typeof window === 'undefined' || typeof Worker === 'undefined') {
         this.failed = true;
+        this.status = 'fallback';
         resolve(false);
         return;
       }
@@ -218,10 +346,11 @@ class StockfishService {
       const timeout = window.setTimeout(() => {
         if (!this.ready) {
           this.failed = true;
+          this.status = 'fallback';
           this.terminate();
           resolve(false);
         }
-      }, 18000);
+      }, 22000);
 
       try {
         const base =
@@ -229,7 +358,8 @@ class StockfishService {
         const baseAbs = new URL(base, window.location.href).href;
         const jsUrl = `${baseAbs}stockfish/stockfish-18-lite-single.js`;
         const wasmUrl = `${baseAbs}stockfish/stockfish-18-lite-single.wasm`;
-        const workerUrl = `${jsUrl}#${encodeURIComponent(wasmUrl)},worker`;
+        // CRITICAL: DO NOT append ",worker" — Stockfish 18 treats ",worker" as an internal pthread child and skips initializing onmessage!
+        const workerUrl = `${jsUrl}#${encodeURIComponent(wasmUrl)}`;
 
         const w = new Worker(workerUrl);
         this.worker = w;
@@ -244,12 +374,13 @@ class StockfishService {
             if (line === 'uciok' && !uciOkSeen) {
               uciOkSeen = true;
               w.postMessage('setoption name Threads value 1');
-              w.postMessage('setoption name Hash value 16');
+              w.postMessage('setoption name Hash value 32');
               w.postMessage('isready');
               return;
             }
             if (line === 'readyok') {
               this.ready = true;
+              this.status = 'stockfish18';
               window.clearTimeout(timeout);
               resolve(true);
               return;
@@ -265,6 +396,7 @@ class StockfishService {
           window.clearTimeout(timeout);
           this.failed = true;
           this.ready = false;
+          this.status = 'fallback';
           this.terminate();
           resolve(false);
         };
@@ -273,6 +405,7 @@ class StockfishService {
       } catch {
         window.clearTimeout(timeout);
         this.failed = true;
+        this.status = 'fallback';
         resolve(false);
       }
     });
@@ -289,6 +422,27 @@ class StockfishService {
     return run;
   }
 
+  private syncReady(): Promise<void> {
+    return new Promise((resolve) => {
+      const w = this.worker;
+      if (!w || !this.ready) return resolve();
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(t);
+        if (this.activeHandler === handler) this.activeHandler = null;
+        resolve();
+      };
+      const t = window.setTimeout(finish, 2000);
+      const handler = (line: string) => {
+        if (line === 'readyok') finish();
+      };
+      this.activeHandler = handler;
+      w.postMessage('isready');
+    });
+  }
+
   private runSearch(
     fen: string,
     opts: {
@@ -299,7 +453,7 @@ class StockfishService {
       limitElo?: number;
     }
   ): Promise<{ bestMove: string; lines: EngineLine[]; maxDepth: number }> {
-    return new Promise((resolve) => {
+    return new Promise(async (resolve) => {
       const w = this.worker;
       if (!w || !this.ready) {
         resolve({ bestMove: '', lines: [], maxDepth: 0 });
@@ -308,6 +462,22 @@ class StockfishService {
 
       const turn: PieceColor = fen.split(' ')[1] === 'b' ? 'b' : 'w';
       const multiPv = Math.max(1, opts.multiPv ?? 1);
+
+      // Apply options cleanly and wait for readyok so Stockfish never races option updates
+      w.postMessage('stop');
+      w.postMessage(`setoption name MultiPV value ${multiPv}`);
+      w.postMessage('setoption name UCI_LimitStrength value false');
+      w.postMessage(
+        `setoption name Skill Level value ${
+          typeof opts.skillLevel === 'number' ? Math.max(0, Math.min(20, Math.round(opts.skillLevel))) : 20
+        }`
+      );
+      if (typeof opts.limitElo === 'number') {
+        w.postMessage('setoption name UCI_LimitStrength value true');
+        w.postMessage(`setoption name UCI_Elo value ${Math.max(1320, Math.min(3190, Math.round(opts.limitElo)))}`);
+      }
+      await this.syncReady();
+
       const pvMap = new Map<number, EngineLine>();
       let maxDepth = 0;
       let done = false;
@@ -316,7 +486,7 @@ class StockfishService {
         if (done) return;
         done = true;
         window.clearTimeout(guard);
-        this.activeHandler = null;
+        if (this.activeHandler === handler) this.activeHandler = null;
         const lines = Array.from(pvMap.values()).sort((a, b) => a.multipv - b.multipv);
         resolve({ bestMove, lines, maxDepth });
       };
@@ -331,7 +501,7 @@ class StockfishService {
         window.setTimeout(() => finish(pvMap.get(1)?.bestMoveUci ?? ''), 300);
       }, guardMs);
 
-      this.activeHandler = (line: string) => {
+      const handler = (line: string) => {
         if (line.startsWith('info ') && line.includes(' pv ')) {
           const depthMatch = line.match(/\bdepth (\d+)/);
           const pvIdxMatch = line.match(/\bmultipv (\d+)/);
@@ -377,23 +547,10 @@ class StockfishService {
         }
       };
 
-      w.postMessage('stop');
-      w.postMessage(`setoption name MultiPV value ${multiPv}`);
-      if (typeof opts.limitElo === 'number') {
-        w.postMessage('setoption name UCI_LimitStrength value true');
-        w.postMessage(`setoption name UCI_Elo value ${Math.max(1320, Math.min(3190, Math.round(opts.limitElo)))}`);
-      } else {
-        w.postMessage('setoption name UCI_LimitStrength value false');
-        if (typeof opts.skillLevel === 'number') {
-          w.postMessage(`setoption name Skill Level value ${Math.max(0, Math.min(20, Math.round(opts.skillLevel)))}`);
-        } else {
-          w.postMessage('setoption name Skill Level value 20');
-        }
-      }
-
+      this.activeHandler = handler;
       w.postMessage(`position fen ${fen}`);
       if (opts.movetimeMs) {
-        w.postMessage(`go movetime ${Math.max(80, Math.round(opts.movetimeMs))}`);
+        w.postMessage(`go movetime ${Math.max(100, Math.round(opts.movetimeMs))}`);
       } else {
         w.postMessage(`go depth ${Math.max(1, Math.min(18, Math.round(opts.depth ?? 12)))}`);
       }
@@ -434,57 +591,72 @@ class StockfishService {
     });
   }
 
-  async pickBotMove(fen: string, targetElo = 1100): Promise<string> {
+  /**
+   * Returns a human-like move calibrated strictly to targetElo:
+   * 1. Real Chess.com opening book for the first ~10 plies
+   * 2. Stockfish 18 MultiPV=4 + Elo-calibrated softmax human selector
+   */
+  async pickBotMove(fen: string, targetElo = 1100, plyCount = 12): Promise<string> {
     const chess = new Chess(fen);
     const legal = chess.moves({ verbose: true });
     if (legal.length === 0) return '';
     if (legal.length === 1) return `${legal[0].from}${legal[0].to}${legal[0].promotion ?? ''}`;
 
+    // Human opening book for realistic early game play!
+    if (plyCount < 10) {
+      const book = pickBookMove(fen, plyCount);
+      if (book && Math.random() < (targetElo <= 950 ? 0.72 : 0.88)) {
+        return book.uci;
+      }
+    }
+
     return this.enqueue(async () => {
       const ok = await this.init();
       if (!ok) {
         const res = fallbackAnalyze(fen, Math.min(4, legal.length));
-        const pickIdx = targetElo < 1050 ? Math.floor(Math.random() * Math.min(3, res.lines.length)) : 0;
-        return res.lines[pickIdx]?.bestMoveUci || `${legal[0].from}${legal[0].to}${legal[0].promotion ?? ''}`;
+        return (
+          pickHumanMoveFromLines(res.lines, targetElo) ||
+          res.lines[0]?.bestMoveUci ||
+          `${legal[0].from}${legal[0].to}${legal[0].promotion ?? ''}`
+        );
       }
 
-      if (targetElo >= 1320) {
-        const { bestMove } = await this.runSearch(fen, {
-          movetimeMs: targetElo >= 1650 ? 650 : 420,
-          multiPv: 1,
-          limitElo: targetElo,
-        });
-        return bestMove || `${legal[0].from}${legal[0].to}${legal[0].promotion ?? ''}`;
-      }
+      // Use real Stockfish 18 MultiPV=4 at full Skill Level, then apply human-like softmax
+      // so low Elo plays natural human inaccuracies instead of bizarre random Skill 1 moves!
+      const multiPv = Math.min(targetElo >= 1650 ? 2 : 4, legal.length);
+      const movetimeMs =
+        targetElo >= 1650 ? 550 : targetElo >= 1450 ? 420 : targetElo >= 1250 ? 340 : 280;
 
-      // Calibrated human-like play for 900–1300 Elo using Skill Level + MultiPV selection
-      const skill = targetElo <= 950 ? 1 : targetElo <= 1150 ? 4 : 7;
-      const multiPv = targetElo <= 950 ? 4 : 3;
       const { lines, bestMove } = await this.runSearch(fen, {
-        depth: targetElo <= 950 ? 5 : 7,
+        movetimeMs,
         multiPv,
-        skillLevel: skill,
+        skillLevel: 20,
       });
 
       if (lines.length >= 2) {
-        const topCp = lines[0].scoreCpMover;
-        const r = Math.random();
-        const maxDrop = targetElo <= 950 ? 220 : targetElo <= 1150 ? 130 : 75;
-        const reasonable = lines.filter((l) => topCp - l.scoreCpMover <= maxDrop);
-        if (targetElo <= 950 && r < 0.48 && reasonable.length >= 2) {
-          return reasonable[Math.min(reasonable.length - 1, 1 + Math.floor(Math.random() * 2))].bestMoveUci;
-        }
-        if (targetElo <= 1150 && r < 0.32 && reasonable.length >= 2) {
-          return reasonable[1].bestMoveUci;
-        }
+        const chosen = pickHumanMoveFromLines(lines, targetElo);
+        if (chosen) return chosen;
       }
       return bestMove || lines[0]?.bestMoveUci || `${legal[0].from}${legal[0].to}${legal[0].promotion ?? ''}`;
     });
   }
 
+  async getCoachHint(fen: string): Promise<CoachHintResult> {
+    const res = await this.analyzePosition(fen, 12, 1);
+    const tip = describeMoveCoachTip(fen, res.bestMoveUci);
+    return {
+      bestMoveUci: res.bestMoveUci,
+      bestMoveSan: res.bestMoveSan,
+      tip,
+      scoreCp: res.scoreCp,
+      mate: res.mate,
+      engine: res.engine,
+    };
+  }
+
   /**
-   * Fast (~0.35s) Anti-Blunder CCT Guardrail check before committing a move.
-   * Catches hanging pieces, mate-in-1/2 oversights, and massive tactical drops.
+   * Anti-Blunder CCT Guardrail check using real Stockfish 18 NNUE before committing a move.
+   * Catches hanging pieces, mate-in-1/2/3 oversights, and massive tactical drops.
    */
   async checkBlunder(fenBefore: string, moveUci: string): Promise<BlunderCheckResult> {
     const chess = new Chess(fenBefore);
@@ -501,12 +673,12 @@ class StockfishService {
         reason: '',
         bestMoveUci: moveUci,
         bestMoveSan: moveUci,
+        bestMoveTip: '',
         playedSan: moveUci,
       };
     }
     const fenAfter = chess.fen();
 
-    // Instant checkmate delivery is obviously great
     if (chess.isCheckmate()) {
       return {
         isBlunder: false,
@@ -515,6 +687,7 @@ class StockfishService {
         reason: '',
         bestMoveUci: moveUci,
         bestMoveSan: played.san,
+        bestMoveTip: 'Delivers checkmate!',
         playedSan: played.san,
       };
     }
@@ -527,24 +700,25 @@ class StockfishService {
         const beforeMover = moverColor === 'w' ? before.scoreCp : -before.scoreCp;
         const afterMover = moverColor === 'w' ? after.scoreCp : -after.scoreCp;
         const cpLoss = Math.max(0, beforeMover - afterMover);
-        const isBlunder = cpLoss >= 250;
+        const isBlunder = cpLoss >= 220;
         return {
           isBlunder,
           severity: isBlunder ? 'blunder' : cpLoss >= 120 ? 'mistake' : 'ok',
           cpLoss,
           reason: isBlunder
-            ? `Drops material (${(cpLoss / 100).toFixed(1)}). Check undefended pieces & replies!`
+            ? `Drops material (~${(cpLoss / 100).toFixed(1)}). Check undefended pieces & replies!`
             : '',
           bestMoveUci: before.bestMoveUci,
           bestMoveSan: before.bestMoveSan,
+          bestMoveTip: describeMoveCoachTip(fenBefore, before.bestMoveUci),
           playedSan: played.san,
           opponentReplySan: after.bestMoveSan,
         };
       }
 
-      // Fast ~170ms each side (~340ms total)
-      const beforeRes = await this.runSearch(fenBefore, { movetimeMs: 160, multiPv: 1 });
-      const afterRes = await this.runSearch(fenAfter, { movetimeMs: 180, multiPv: 1 });
+      // Real Stockfish 18 NNUE: ~260ms each side reaches strong tactical depth cleanly
+      const beforeRes = await this.runSearch(fenBefore, { movetimeMs: 260, multiPv: 1, skillLevel: 20 });
+      const afterRes = await this.runSearch(fenAfter, { movetimeMs: 280, multiPv: 1, skillLevel: 20 });
 
       const bTop = beforeRes.lines[0];
       const aTop = afterRes.lines[0];
@@ -553,36 +727,56 @@ class StockfishService {
       const afterMover = aTop ? (moverColor === 'w' ? aTop.scoreCp : -aTop.scoreCp) : 0;
       const cpLoss = Math.max(0, beforeMover - afterMover);
 
-      // Detect allowing forced mate
       const oppMate = aTop?.mateMover;
       const allowsMate = typeof oppMate === 'number' && oppMate > 0 && oppMate <= 3;
       const hadMate = typeof bTop?.mateMover === 'number' && bTop.mateMover > 0 && bTop.mateMover <= 3;
       const bestMoveUci = beforeRes.bestMove || bTop?.bestMoveUci || moveUci;
       const bestMoveSan = uciToSan(fenBefore, bestMoveUci);
+      const bestMoveTip = describeMoveCoachTip(fenBefore, bestMoveUci);
       const replyUci = afterRes.bestMove || aTop?.bestMoveUci || '';
       const opponentReplySan = replyUci ? uciToSan(fenAfter, replyUci) : undefined;
+
+      // Describe specifically what opponent's punishment captures if it's a capture
+      let punishDetail = opponentReplySan ? ` to ${opponentReplySan}` : '';
+      if (replyUci && replyUci.length >= 4) {
+        try {
+          const replyChess = new Chess(fenAfter);
+          const rm = replyChess.move({
+            from: replyUci.slice(0, 2),
+            to: replyUci.slice(2, 4),
+            promotion: replyUci[4] as 'q' | 'r' | 'b' | 'n' | undefined,
+          });
+          if (rm?.captured) {
+            punishDetail = ` — opponent can win your ${PIECE_NAMES[rm.captured] || 'piece'} with ${rm.san}`;
+          }
+        } catch {
+          // keep default
+        }
+      }
 
       if (allowsMate && !hadMate) {
         return {
           isBlunder: true,
           severity: 'mate',
           cpLoss: Math.max(cpLoss, 1000),
-          reason: `Safety alert! ${played.san} allows forced mate in ${oppMate}${opponentReplySan ? ` (${opponentReplySan})` : ''}.`,
+          reason: `Safety alert! Allows forced mate in ${oppMate}${opponentReplySan ? ` (${opponentReplySan})` : ''}.`,
           bestMoveUci,
           bestMoveSan,
+          bestMoveTip,
           playedSan: played.san,
           opponentReplySan,
         };
       }
 
-      if (cpLoss >= 220) {
+      if (cpLoss >= 200) {
         return {
           isBlunder: true,
           severity: 'blunder',
           cpLoss,
-          reason: `${played.san} drops ~${(cpLoss / 100).toFixed(1)} pawns${opponentReplySan ? ` to ${opponentReplySan}` : ''}. Better looks like ${bestMoveSan}.`,
+          reason: `Drops ~${(cpLoss / 100).toFixed(1)} pawns${punishDetail}.`,
           bestMoveUci,
           bestMoveSan,
+          bestMoveTip,
           playedSan: played.san,
           opponentReplySan,
         };
@@ -595,6 +789,7 @@ class StockfishService {
         reason: '',
         bestMoveUci,
         bestMoveSan,
+        bestMoveTip,
         playedSan: played.san,
         opponentReplySan,
       };
@@ -612,6 +807,7 @@ class StockfishService {
     }
     this.worker = null;
     this.ready = false;
+    this.status = 'idle';
     this.initPromise = null;
     this.activeHandler = null;
   }

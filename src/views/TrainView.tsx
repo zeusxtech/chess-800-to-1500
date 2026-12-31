@@ -263,6 +263,13 @@ export default function TrainView({
   const [coachShowEval, setCoachShowEval] = useState(false);
   const [coachThinking, setCoachThinking] = useState(false);
   const [coachCheckingCct, setCoachCheckingCct] = useState(false);
+  const [coachHintLoading, setCoachHintLoading] = useState(false);
+  const [coachHint, setCoachHint] = useState<{
+    uci: string;
+    san: string;
+    tip: string;
+  } | null>(null);
+  const [coachEngineStatus, setCoachEngineStatus] = useState<'idle' | 'loading' | 'stockfish18' | 'fallback'>('idle');
   const [coachGameOver, setCoachGameOver] = useState<string | null>(null);
   const [pendingCctMove, setPendingCctMove] = useState<{
     from: string;
@@ -273,9 +280,14 @@ export default function TrainView({
     reason: string;
     bestSan?: string;
     bestUci?: string;
+    bestTip?: string;
   } | null>(null);
   const coachChessRef = useRef<Chess>(new Chess());
   const coachTimerRef = useRef<number | null>(null);
+  const coachWhiteSecRef = useRef<number>(600);
+  const coachBlackSecRef = useRef<number>(600);
+  coachWhiteSecRef.current = coachWhiteSec;
+  coachBlackSecRef.current = coachBlackSec;
 
   // Deep link handling
   useEffect(() => {
@@ -822,7 +834,15 @@ export default function TrainView({
   };
 
   // ---- COACH BOT (10+0 RAPID) HANDLERS ----
+  const clearCoachTimer = () => {
+    if (coachTimerRef.current !== null) {
+      window.clearTimeout(coachTimerRef.current);
+      coachTimerRef.current = null;
+    }
+  };
+
   const startCoachGame = () => {
+    clearCoachTimer();
     const color: PieceColor =
       coachSetupSide === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : coachSetupSide;
     const chess = new Chess();
@@ -835,15 +855,22 @@ export default function TrainView({
     setCoachWhiteSec(600);
     setCoachBlackSec(600);
     setCoachEval(0);
+    setCoachHint(null);
     setCoachGameOver(null);
     setPendingCctMove(null);
     setCoachActive(true);
+    setCoachEngineStatus(stockfishEngine.isReady() ? 'stockfish18' : 'loading');
     triggerHaptic('medium');
+
+    stockfishEngine
+      .init()
+      .then((ok) => setCoachEngineStatus(ok ? 'stockfish18' : 'fallback'))
+      .catch(() => setCoachEngineStatus('fallback'));
 
     onUpdateProgress((prev) => ({ ...prev, coachGamesPlayed: (prev.coachGamesPlayed || 0) + 1 }));
 
     if (color === 'b') {
-      coachTimerRef.current = window.setTimeout(() => makeCoachBotMove(), 450);
+      coachTimerRef.current = window.setTimeout(() => makeCoachBotMove(), 650);
     }
   };
 
@@ -851,9 +878,22 @@ export default function TrainView({
     const chess = coachChessRef.current;
     if (chess.isGameOver()) return;
     setCoachThinking(true);
+    const startedAt = Date.now();
     try {
-      await stockfishEngine.init();
-      const botUci = await stockfishEngine.pickBotMove(chess.fen(), coachElo);
+      const ok = await stockfishEngine.init();
+      setCoachEngineStatus(ok ? 'stockfish18' : 'fallback');
+      const plyCount = chess.history().length;
+      const botUci = await stockfishEngine.pickBotMove(chess.fen(), coachElo, plyCount);
+
+      // Subtle human thinking cadence so moves never feel robotic/instant
+      const minDelay = plyCount < 8 ? 500 : 750;
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < minDelay) {
+        await new Promise((r) => window.setTimeout(r, minDelay - elapsed));
+      }
+
+      if (chess.turn() === coachPlayerColor || chess.isGameOver()) return;
+
       if (botUci && botUci.length >= 4 && !chess.isGameOver()) {
         const m = chess.move({
           from: botUci.slice(0, 2),
@@ -862,7 +902,7 @@ export default function TrainView({
         });
         if (m) {
           playMoveCue(m.san, Boolean(m.captured));
-          const clkSec = m.color === 'w' ? coachWhiteSec : coachBlackSec;
+          const clkSec = m.color === 'w' ? coachWhiteSecRef.current : coachBlackSecRef.current;
           setCoachFen(chess.fen());
           setCoachLastMove({ from: m.from, to: m.to });
           setCoachHistory((h) => [...h, { san: m.san, clkSec }]);
@@ -884,15 +924,17 @@ export default function TrainView({
   };
 
   const finishCoachGame = (chess: Chess) => {
+    clearCoachTimer();
+    onUpdateProgress((prev) => recordCoachGameFinished(prev));
     if (chess.isCheckmate()) {
       const playerWon = chess.turn() !== coachPlayerColor;
-      setCoachGameOver(playerWon ? 'Checkmate — You Won!' : `Checkmate — Bot (${coachElo}) Won`);
+      setCoachGameOver(playerWon ? 'Checkmate — You Won! (+35 XP)' : `Checkmate — Bot (${coachElo}) Won (+35 XP)`);
       if (playerWon) playSuccessSound();
       else playBlunderSound();
     } else if (chess.isStalemate()) {
-      setCoachGameOver('Stalemate — Draw');
+      setCoachGameOver('Stalemate — Draw (+35 XP)');
     } else {
-      setCoachGameOver('Draw reached');
+      setCoachGameOver('Draw reached (+35 XP)');
     }
   };
 
@@ -905,10 +947,12 @@ export default function TrainView({
       return false;
     }
     if (!m) return false;
+    clearCoachTimer();
     setPendingCctMove(null);
+    setCoachHint(null);
     setCoachArrows([]);
     playMoveCue(m.san, Boolean(m.captured));
-    const clkSec = coachPlayerColor === 'w' ? coachWhiteSec : coachBlackSec;
+    const clkSec = coachPlayerColor === 'w' ? coachWhiteSecRef.current : coachBlackSecRef.current;
     setCoachFen(chess.fen());
     setCoachLastMove({ from: m.from, to: m.to });
     setCoachHistory((h) => [...h, { san: m.san, clkSec }]);
@@ -918,8 +962,41 @@ export default function TrainView({
       return true;
     }
 
-    coachTimerRef.current = window.setTimeout(() => makeCoachBotMove(), 360);
+    coachTimerRef.current = window.setTimeout(() => makeCoachBotMove(), 380);
     return true;
+  };
+
+  const handleCoachHint = async () => {
+    const chess = coachChessRef.current;
+    if (!coachActive || coachThinking || coachCheckingCct || coachHintLoading || coachGameOver || pendingCctMove) {
+      return;
+    }
+    if (chess.turn() !== coachPlayerColor) return;
+    setCoachHintLoading(true);
+    try {
+      const ok = await stockfishEngine.init();
+      setCoachEngineStatus(ok ? 'stockfish18' : 'fallback');
+      const hint = await stockfishEngine.getCoachHint(chess.fen());
+      if (hint.bestMoveUci && hint.bestMoveUci.length >= 4) {
+        setCoachArrows([
+          {
+            from: hint.bestMoveUci.slice(0, 2),
+            to: hint.bestMoveUci.slice(2, 4),
+            color: 'green',
+          },
+        ]);
+        setCoachHint({
+          uci: hint.bestMoveUci,
+          san: hint.bestMoveSan,
+          tip: hint.tip,
+        });
+        triggerHaptic('light');
+      }
+    } catch {
+      onToast('Could not fetch coach hint', 'error');
+    } finally {
+      setCoachHintLoading(false);
+    }
   };
 
   const handleCoachMove = (move: BoardMovePayload): boolean => {
@@ -947,13 +1024,26 @@ export default function TrainView({
     const fenBefore = chess.fen();
     const moveUci = `${from}${to}${candidate.promotion || ''}`;
     setCoachCheckingCct(true);
+    setCoachHint(null);
     stockfishEngine
       .init()
-      .then(() => stockfishEngine.checkBlunder(fenBefore, moveUci))
+      .then((ok) => {
+        setCoachEngineStatus(ok ? 'stockfish18' : 'fallback');
+        return stockfishEngine.checkBlunder(fenBefore, moveUci);
+      })
       .then((res) => {
         if (res.isBlunder) {
           playBlunderSound();
           triggerHaptic('heavy');
+          const arrows: SquareArrow[] = [{ from, to, color: 'red' }];
+          if (res.bestMoveUci && res.bestMoveUci.length >= 4) {
+            arrows.push({
+              from: res.bestMoveUci.slice(0, 2),
+              to: res.bestMoveUci.slice(2, 4),
+              color: 'green',
+            });
+          }
+          setCoachArrows(arrows);
           setPendingCctMove({
             from,
             to,
@@ -963,6 +1053,7 @@ export default function TrainView({
             reason: res.reason || 'Leaves a piece hanging or drops a winning tactic.',
             bestUci: res.bestMoveUci,
             bestSan: res.bestMoveSan || (res.bestMoveUci ? uciToSan(fenBefore, res.bestMoveUci) : undefined),
+            bestTip: res.bestMoveTip,
           });
         } else {
           commitCoachMove(from, to, candidate.promotion);
@@ -980,6 +1071,7 @@ export default function TrainView({
   };
 
   const handleCoachUndo = () => {
+    clearCoachTimer();
     const chess = coachChessRef.current;
     if (!coachActive || coachThinking || coachHistory.length === 0) return;
     chess.undo();
@@ -992,6 +1084,7 @@ export default function TrainView({
     setCoachFen(chess.fen());
     setCoachLastMove(undefined);
     setCoachArrows([]);
+    setCoachHint(null);
     setCoachGameOver(null);
     setPendingCctMove(null);
   };
@@ -1584,13 +1677,19 @@ export default function TrainView({
               <div className="sv-row-between">
                 <div>
                   <div className="sv-section-title" style={{ color: 'var(--gold)' }}>
-                    Stockfish Sparring
+                    Human-Calibrated Sparring
                   </div>
                   <h2 className="sv-serif" style={{ fontSize: 22, margin: '2px 0 0' }}>
                     10+0 Coach Bot
                   </h2>
                 </div>
-                <Swords size={24} color="#d99b38" />
+                <span className="sv-badge sv-badge-emerald sv-mono" style={{ fontSize: 10.5 }}>
+                  SF 18 NNUE
+                </span>
+              </div>
+
+              <div className="sv-dim" style={{ fontSize: 12, lineHeight: 1.45, marginTop: -4 }}>
+                Uses real opening theory + Stockfish 18 human-weighted replies calibrated to your chosen Elo, plus visual <strong style={{ color: '#67c491' }}>green</strong> / <strong style={{ color: '#eb7c74' }}>red</strong> coaching arrows.
               </div>
 
               <div className="sv-col" style={{ gap: 6 }}>
@@ -1642,7 +1741,7 @@ export default function TrainView({
                     CCT Anti-Blunder Guardrail
                   </div>
                   <div className="sv-dim" style={{ fontSize: 11.5 }}>
-                    Flags hanging pieces &amp; mate-in-1 before your move commits.
+                    Draws red/green arrows when you hang a piece or miss mate.
                   </div>
                 </div>
                 <button
@@ -1667,17 +1766,47 @@ export default function TrainView({
             </section>
           ) : (
             <>
+              <div className="sv-row-between" style={{ padding: '0 2px', marginBottom: -4 }}>
+                <span className="sv-dim sv-mono" style={{ fontSize: 10.5 }}>
+                  {coachThinking
+                    ? `Bot (${coachElo}) thinking...`
+                    : coachEngineStatus === 'stockfish18'
+                      ? 'Engine: Stockfish 18 NNUE'
+                      : coachEngineStatus === 'loading'
+                        ? 'Warming up Stockfish 18...'
+                        : 'Engine: Lite fallback'}
+                </span>
+                <span
+                  className={`sv-badge sv-mono ${
+                    coachEngineStatus === 'stockfish18'
+                      ? 'sv-badge-emerald'
+                      : coachEngineStatus === 'fallback'
+                        ? 'sv-badge-amber'
+                        : 'sv-badge-neutral'
+                  }`}
+                  style={{ fontSize: 10, padding: '2px 7px' }}
+                >
+                  {coachEngineStatus === 'stockfish18'
+                    ? 'NNUE READY'
+                    : coachEngineStatus === 'loading'
+                      ? 'LOADING'
+                      : coachEngineStatus === 'fallback'
+                        ? 'LITE'
+                        : 'READY'}
+                </span>
+              </div>
+
               {/* Unified 10+0 Rapid ClockBar with M10/M20/M30 Checkpoints */}
               <ClockBar
                 whiteName={
                   coachPlayerColor === 'w'
                     ? progress.settings.username || 'You'
-                    : `Stockfish ${coachElo}`
+                    : `Coach Bot ${coachElo}`
                 }
                 blackName={
                   coachPlayerColor === 'b'
                     ? progress.settings.username || 'You'
-                    : `Stockfish ${coachElo}`
+                    : `Coach Bot ${coachElo}`
                 }
                 whiteRating={coachPlayerColor === 'w' ? 'Rapid' : coachElo}
                 blackRating={coachPlayerColor === 'b' ? 'Rapid' : coachElo}
@@ -1717,42 +1846,78 @@ export default function TrainView({
               {coachCheckingCct && (
                 <div className="sv-row sv-card-subtle sv-pulse" style={{ fontSize: 12, justifyContent: 'center' }}>
                   <ShieldAlert size={14} color="#d99b38" />
-                  CCT Guardrail checking move safety...
+                  Stockfish 18 checking move safety...
                 </div>
               )}
 
-              {/* Amber Hang Check Modal Banner */}
+              {/* Amber Hang Check Modal Banner with Red + Green Visual Arrows */}
               {pendingCctMove && (
                 <div className="sv-banner sv-banner-amber sv-col" style={{ gap: 8 }}>
                   <div className="sv-row-between">
                     <span className="sv-row" style={{ gap: 6, fontWeight: 700, fontSize: 13.5 }}>
                       <AlertTriangle size={16} color="#f0bf5d" />
-                      Hang Check! Reconsider or Play Anyway
+                      Hang Check!
                     </span>
                     <span className="sv-badge sv-badge-crimson sv-mono">
                       -{(Math.abs(pendingCctMove.dropCp) / 100).toFixed(1)}
                     </span>
                   </div>
-                  <div style={{ fontSize: 12.5 }}>
-                    <strong>{pendingCctMove.san}</strong>: {pendingCctMove.reason}
+                  <div style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                    <strong style={{ color: '#f3a19b' }}>{pendingCctMove.san}??</strong> {pendingCctMove.reason}
                   </div>
-                  <div className="sv-row" style={{ gap: 8 }}>
+                  {pendingCctMove.bestSan && (
+                    <div
+                      style={{
+                        fontSize: 12,
+                        lineHeight: 1.38,
+                        background: 'rgba(78,166,118,0.12)',
+                        border: '1px solid rgba(78,166,118,0.32)',
+                        borderRadius: 9,
+                        padding: '7px 9px',
+                      }}
+                    >
+                      <div className="sv-row" style={{ gap: 8, marginBottom: 2, fontSize: 11, fontWeight: 700 }}>
+                        <span style={{ color: '#eb7c74' }}>● Red: Your move</span>
+                        <span style={{ color: '#67c491' }}>● Green: Best ({pendingCctMove.bestSan})</span>
+                      </div>
+                      {pendingCctMove.bestTip && (
+                        <div style={{ color: '#d7f3e2' }}>{pendingCctMove.bestTip}</div>
+                      )}
+                    </div>
+                  )}
+                  <div className="sv-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                    {pendingCctMove.bestUci && pendingCctMove.bestUci.length >= 4 && (
+                      <button
+                        type="button"
+                        className="sv-btn sv-btn-emerald sv-btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => {
+                          const uci = pendingCctMove.bestUci!;
+                          commitCoachMove(
+                            uci.slice(0, 2),
+                            uci.slice(2, 4),
+                            uci[4] || undefined
+                          );
+                        }}
+                      >
+                        Play {pendingCctMove.bestSan || 'Best'}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className="sv-btn sv-btn-emerald sv-btn-sm"
-                      style={{ flex: 1 }}
+                      className="sv-btn sv-btn-gold sv-btn-sm"
                       onClick={() => {
                         if (pendingCctMove.bestUci && pendingCctMove.bestUci.length >= 4) {
                           setCoachArrows([
                             {
                               from: pendingCctMove.bestUci.slice(0, 2),
                               to: pendingCctMove.bestUci.slice(2, 4),
-                              color: 'gold',
+                              color: 'green',
                             },
                           ]);
                         }
                         setPendingCctMove(null);
-                        onToast('Good catch! Try a safer move.', 'success');
+                        onToast('Green arrow shows the best move!', 'info');
                       }}
                     >
                       Reconsider
@@ -1771,6 +1936,33 @@ export default function TrainView({
                       Play Anyway
                     </button>
                   </div>
+                </div>
+              )}
+
+              {/* On-demand Coach Hint Card (green arrow shown on board!) */}
+              {coachHint && !pendingCctMove && !coachGameOver && (
+                <div className="sv-banner sv-banner-emerald sv-col" style={{ gap: 7 }}>
+                  <div className="sv-row-between">
+                    <span className="sv-row" style={{ gap: 6, fontWeight: 700, fontSize: 13 }}>
+                      <Lightbulb size={15} color="#8fe0b3" />
+                      Coach Arrow: <span className="sv-mono">{coachHint.san}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="sv-btn sv-btn-emerald sv-btn-sm"
+                      style={{ minHeight: 30, padding: '0 10px' }}
+                      onClick={() =>
+                        commitCoachMove(
+                          coachHint.uci.slice(0, 2),
+                          coachHint.uci.slice(2, 4),
+                          coachHint.uci[4] || undefined
+                        )
+                      }
+                    >
+                      Play {coachHint.san}
+                    </button>
+                  </div>
+                  <div style={{ fontSize: 12, lineHeight: 1.38 }}>{coachHint.tip}</div>
                 </div>
               )}
 
@@ -1794,7 +1986,10 @@ export default function TrainView({
                     <button
                       type="button"
                       className="sv-btn sv-btn-ghost sv-btn-sm"
-                      onClick={() => setCoachActive(false)}
+                      onClick={() => {
+                        clearCoachTimer();
+                        setCoachActive(false);
+                      }}
                     >
                       New Game
                     </button>
@@ -1816,6 +2011,15 @@ export default function TrainView({
 
               {/* Game Controls */}
               <div className="sv-row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="sv-btn sv-btn-gold sv-btn-sm"
+                  onClick={handleCoachHint}
+                  disabled={coachThinking || coachCheckingCct || coachHintLoading || Boolean(coachGameOver) || Boolean(pendingCctMove)}
+                >
+                  <Lightbulb size={13} />
+                  {coachHintLoading ? '...' : 'Hint'}
+                </button>
                 <button
                   type="button"
                   className="sv-btn sv-btn-ghost sv-btn-sm"
@@ -1849,6 +2053,7 @@ export default function TrainView({
                   type="button"
                   className="sv-btn sv-btn-crimson sv-btn-sm"
                   onClick={() => {
+                    clearCoachTimer();
                     if (coachHistory.length >= 6) {
                       onUpdateProgress((prev) => recordCoachGameFinished(prev));
                       setCoachGameOver('Resigned — counted toward today’s 10+0 goal (+35 XP).');
@@ -1864,7 +2069,10 @@ export default function TrainView({
                   type="button"
                   className="sv-btn sv-btn-ghost sv-btn-sm"
                   style={{ flex: 1 }}
-                  onClick={() => setCoachActive(false)}
+                  onClick={() => {
+                    clearCoachTimer();
+                    setCoachActive(false);
+                  }}
                 >
                   Setup
                 </button>
