@@ -1,0 +1,19 @@
+{
+  "name": "1500 Sprint — Grandmaster Chess Trainer",
+  "short_name": "1500 Sprint",
+  "description": "Phone-first 800 to 1500 Rapid Chess trainer, Stockfish analyzer, 6+6 opening repertoire, and 30-day PDF Bible.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
